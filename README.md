@@ -30,7 +30,7 @@ Next.js 16 (App Router, Server Actions) · React 19 · TypeScript · Tailwind CS
 
 ## Getting started
 
-Requirements: Node 22+ and a Supabase project.
+Requirements: Node 24+ (npm 11) and a Supabase project.
 
 ```bash
 npm install
