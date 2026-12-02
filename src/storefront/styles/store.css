@@ -1,0 +1,387 @@
+@import "tailwindcss" source(none);
+@source "../";
+@source "../../app/(store)";
+
+/* Design tokens: "Noir & Or" (ink, ivory, gold). Keep in sync with design-system/theme.ts */
+@theme {
+  --color-background: #fbf8f2;
+  --color-foreground: #17130e;
+  --color-canvas: #f5efe4;
+  --color-surface: #efe6d6;
+  --color-highlight: #e6d9c0;
+  --color-warning: #f4e7c9;
+  --color-muted: #6e6457;
+  --color-primary: #8f6526;
+  --color-action: #b08337;
+  --color-accent: #e3c98f;
+  --color-gold: #c9a35a;
+  --color-gold-soft: #ead7a8;
+  --color-ink: #100d0a;
+  --color-ink-soft: #1d1813;
+  --color-ivory: #fbf8f2;
+  --color-line: #e7dcc8;
+  --color-line-soft: #d9cbb0;
+  --color-night: #100d0a;
+  --color-footer-field: #2a231b;
+  --color-swiper-hover: #f5efe4;
+  --color-popover: #fffdf8;
+  --color-popover-foreground: #17130e;
+  --color-border: #e7dcc8;
+  --color-input: #f5efe4;
+  --color-ring: #b08337;
+
+  --font-sans: var(--font-manrope), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant), var(--font-alexandria), ui-serif, Georgia, serif;
+  --font-latin: var(--font-cormorant), ui-serif, Georgia, serif;
+  --font-arabic: var(--font-alexandria), sans-serif;
+
+  --spacing-section-y: 6rem;
+  --spacing-section-y-lg: 8rem;
+
+  --text-md: 1.0625rem;
+  --text-md--line-height: 1.625rem;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.75rem;
+
+
+  /* Warm the stock grays so older store pages match the palette (store only) */
+  --color-gray-50: #faf7f1; --color-gray-100: #f3ede2; --color-gray-200: #e7dcc8; --color-gray-300: #d6c8ae; --color-gray-400: #a89b85; --color-gray-500: #7d7262; --color-gray-600: #5e5548; --color-gray-700: #463e34; --color-gray-800: #2c261f; --color-gray-900: #1b1712; --color-gray-950: #100d0a;
+  --color-neutral-50: #faf7f1; --color-neutral-100: #f3ede2; --color-neutral-200: #e7dcc8; --color-neutral-300: #d6c8ae; --color-neutral-400: #a89b85; --color-neutral-500: #7d7262; --color-neutral-600: #5e5548; --color-neutral-700: #463e34; --color-neutral-800: #2c261f; --color-neutral-900: #1b1712; --color-neutral-950: #100d0a;
+  --color-slate-50: #faf7f1; --color-slate-100: #f3ede2; --color-slate-200: #e7dcc8; --color-slate-300: #d6c8ae; --color-slate-400: #a89b85; --color-slate-500: #7d7262; --color-slate-600: #5e5548; --color-slate-700: #463e34; --color-slate-800: #2c261f; --color-slate-900: #1b1712; --color-slate-950: #100d0a;
+
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-spin-slow: spin 24s linear infinite;
+  --animate-shimmer: shimmer 3.2s linear infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes shimmer {
+    from { background-position: 200% center; }
+    to { background-position: -200% center; }
+  }
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+/* Headings use the display serif everywhere in the store (zero specificity, utilities still win) */
+:where(h1, h2) {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: var(--color-gold);
+  color: var(--color-ink);
+}
+
+/* Gold text with a slow shimmer */
+.text-gold-gradient {
+  background-image: linear-gradient(100deg, #9c7130 0%, #e9cf8f 25%, #b8893d 50%, #f2dfaa 75%, #9c7130 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: var(--animate-shimmer);
+}
+
+/* Film grain on dark sections */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Outlined giant text (footer wordmark) */
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in oklab, var(--color-gold) 45%, transparent);
+}
+
+/* Brand mark draw-in (BrandMark animated) */
+.bm-draw .bm-stroke {
+  stroke-dasharray: 1 1.1;
+  stroke-dashoffset: 1.05;
+  animation: bm-draw 0.9s var(--ease-luxe) forwards;
+  animation-delay: calc(var(--bm-delay, 0s) + var(--i, 0) * 45ms);
+}
+.bm-draw .bm-letter {
+  animation-duration: 1.3s;
+  animation-delay: calc(var(--bm-delay, 0s) + 0.75s);
+}
+.bm-draw .bm-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  animation: bm-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  animation-delay: calc(var(--bm-delay, 0s) + 1.7s);
+}
+@keyframes bm-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes bm-pop {
+  to { transform: scale(1); }
+}
+
+/* Intro curtain: pure CSS so it always leaves, even before hydration.
+   Hidden on later page loads in the same tab (html.intro-seen, set by an inline script). */
+.intro {
+  animation: intro-out 0.9s var(--ease-luxe) 2.3s forwards;
+}
+.intro-word {
+  opacity: 0;
+  animation: intro-word 0.9s var(--ease-luxe) 1.4s forwards;
+}
+html.intro-seen .intro {
+  display: none;
+}
+@keyframes intro-out {
+  to { transform: translateY(-100%); visibility: hidden; }
+}
+@keyframes intro-word {
+  from { opacity: 0; letter-spacing: 0.6em; }
+  to { opacity: 1; letter-spacing: 0.32em; }
+}
+
+/* Navbar pills (search, language) while the bar sits over the dark hero */
+[data-on-dark] .nav-pill {
+  background-color: rgb(251 248 242 / 0.07);
+  border-color: rgb(251 248 242 / 0.18);
+  color: var(--color-ivory);
+}
+[data-on-dark] .nav-pill > button,
+[data-on-dark] .nav-pill input {
+  color: rgb(251 248 242 / 0.85);
+}
+
+/* Marquee runs the other way in RTL */
+[dir="rtl"] .marquee-track {
+  animation-direction: reverse;
+}
+
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* Custom cursor: hide the native one only where ours is shown */
+html.has-custom-cursor,
+html.has-custom-cursor a,
+html.has-custom-cursor button,
+html.has-custom-cursor [role="button"] {
+  cursor: none;
+}
+html.has-custom-cursor input,
+html.has-custom-cursor textarea,
+html.has-custom-cursor select {
+  cursor: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.modal-open {
+  overflow: hidden;
+}
+
+input[type="radio"] {
+  position: relative;
+  appearance: none;
+  background-color: #fff;
+  margin: 0;
+  font: inherit;
+  color: var(--color-action);
+  width: 1.15em;
+  height: 1.15em;
+  border: 0.15em solid currentColor;
+  border-radius: 50%;
+  -webkit-border-radius: 50%;
+  -moz-border-radius: 50%;
+  -ms-border-radius: 50%;
+  -o-border-radius: 50%;
+}
+
+input[type="radio"]::before {
+  display: flex;
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  background-color: white;
+  transition: transform 0.2s ease-in-out;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  -webkit-transform: translate(-50%, -50%) scale(0);
+  -moz-transform: translate(-50%, -50%) scale(0);
+  -ms-transform: translate(-50%, -50%) scale(0);
+  -o-transform: translate(-50%, -50%) scale(0);
+  border-radius: 50%;
+  -webkit-border-radius: 50%;
+  -moz-border-radius: 50%;
+  -ms-border-radius: 50%;
+  -o-border-radius: 50%;
+  -webkit-transition: transform 0.2s ease-in-out;
+  -moz-transition: transform 0.2s ease-in-out;
+  -ms-transition: transform 0.2s ease-in-out;
+  -o-transition: transform 0.2s ease-in-out;
+}
+
+input[type="radio"]:checked::before {
+  background-color: var(--color-action);
+  transform: translate(-50%, -50%) scale(1) !important;
+  -webkit-transform: translate(-50%, -50%) scale(1) !important;
+  -moz-transform: translate(-50%, -50%) scale(1) !important;
+  -ms-transform: translate(-50%, -50%) scale(1) !important;
+  -o-transform: translate(-50%, -50%) scale(1) !important;
+}
+
+/* Pagination */
+.product-carousel-container .swiper-pagination {
+  bottom: 0px !important;
+}
+
+.product-carousel-container .swiper-pagination-bullet {
+  width: 10px;
+  height: 10px;
+  background-color: var(--color-line-soft);
+  opacity: 1;
+  transition: all 0.3s ease;
+}
+
+.product-carousel-container .swiper-pagination-bullet-active {
+  background-color: var(--color-action);
+  width: 25px;
+  border-radius: 5px;
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  -ms-border-radius: 5px;
+  -o-border-radius: 5px;
+}
+
+/* Navigation - Buttons */
+.product-carousel-container .swiper-button-next,
+.product-carousel-container .swiper-button-prev {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  background-color: var(--color-ivory);
+  box-shadow: 0 10px 30px -10px rgba(23, 19, 14, 0.25);
+  border: 1px solid var(--color-line);
+
+  &:after {
+    display: none;
+  }
+  border-radius: 50%;
+  -webkit-border-radius: 50%;
+  -moz-border-radius: 50%;
+  -ms-border-radius: 50%;
+  -o-border-radius: 50%;
+}
+
+.product-carousel-container .swiper-button-next,
+.product-carousel-container .swiper-button-prev {
+  color: var(--color-foreground) !important;
+}
+
+.product-carousel-container .swiper-button-next:hover,
+.product-carousel-container .swiper-button-prev:hover {
+  background-color: var(--color-swiper-hover);
+}
+
+/* Change size of Icon */
+.product-carousel-container .swiper-navigation-icon {
+  width: 50%;
+  height: 50%;
+}
+
+@media (max-width: 640px) {
+  .product-carousel-container .swiper-button-next,
+  .product-carousel-container .swiper-button-prev {
+    display: none;
+  }
+}
+
+::placeholder {
+  transition: opacity 0.6s;
+  -webkit-transition: opacity 0.6s;
+  -moz-transition: opacity 0.6s;
+  -ms-transition: opacity 0.6s;
+  -o-transition: opacity 0.6s;
+}
+
+:focus::placeholder {
+  opacity: 0;
+}
+
+/* Arabic: Alexandria display + Plex body. Arabic needs taller lines than the Latin serif. */
+html[lang="ar"] {
+  --font-sans: var(--font-plex-arabic), var(--font-manrope), sans-serif;
+  --font-display: var(--font-alexandria), var(--font-plex-arabic), sans-serif;
+}
+html[lang="ar"] :where(h1, h2, h3) {
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+/* Arabic fonts have no italic; avoid the synthesized slant (Latin wordmarks keep theirs). */
+html[lang="ar"] .italic:not(.font-latin) {
+  font-style: normal;
+}
+
+/* Route progress bar grows from the reading start side */
+[dir="rtl"] {
+  --rp-origin: right;
+}
+
+/* PageLoader (loading.tsx): mark breathes after drawing; gold light sweeps the line */
+.page-loader-mark {
+  animation: loader-breathe 2.4s ease-in-out 2s infinite;
+}
+.page-loader-line {
+  animation: loader-sweep 1.3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes loader-breathe {
+  50% { transform: scale(1.06); opacity: 0.85; }
+}
+@keyframes loader-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(200%); }
+}
+[dir="rtl"] .page-loader-line {
+  animation-direction: reverse;
+}

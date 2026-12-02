@@ -1,0 +1,13 @@
+db:
+  host: db.sbuaimorkxqpvyodpjkv.supabase.co
+  port: 5432
+  database: postgres
+
+api:
+  port: 54321
+
+studio:
+  port: 54323
+
+inbucket:
+  port: 54324

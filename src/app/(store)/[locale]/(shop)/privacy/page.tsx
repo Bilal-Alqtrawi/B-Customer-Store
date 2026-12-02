@@ -1,0 +1,9 @@
+import InfoPage, { infoMetadata } from "@/storefront/pages/InfoPage";
+
+type Props = { params: Promise<{ locale: string }> };
+
+export const generateMetadata = ({ params }: Props) => infoMetadata(params, "privacy");
+
+export default function Page({ params }: Props) {
+  return <InfoPage params={params} slug="privacy" />;
+}

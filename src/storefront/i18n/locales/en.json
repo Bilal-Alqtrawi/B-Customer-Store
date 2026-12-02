@@ -1,0 +1,749 @@
+{
+    "common": {
+        "appName": "B-Customer",
+        "welcome": "Welcome",
+        "loading": "Loading...",
+        "error": "Error",
+        "success": "Success",
+        "cancel": "Cancel",
+        "confirm": "Confirm",
+        "delete": "Delete",
+        "edit": "Edit",
+        "save": "Save",
+        "search": "Search",
+        "filter": "Filter",
+        "sort": "Sort",
+        "more": "More",
+        "close": "Close",
+        "back": "Back",
+        "home": "Home",
+        "about": "About",
+        "contact": "Contact",
+        "logout": "Logout",
+        "login": "Login",
+        "register": "Register",
+        "language": "Language",
+        "english": "English",
+        "arabic": "العربية",
+        "clearFilters": "Clear Filters",
+        "or": "or",
+        "retry": "Try again",
+        "somethingWrong": "Something went wrong",
+        "somethingWrongText": "Please try again in a moment.",
+        "view": "View"
+    },
+    "more": "More",
+    "close": "Close",
+    "back": "Back",
+    "home": {
+        "hero": "Your Ultimate Shopping Destination",
+        "heroSubtitle": "Discover amazing products at unbeatable prices",
+        "featured": "Featured Products",
+        "newArrivals": "New Arrivals",
+        "bestSellers": "Best Sellers",
+        "categories": "Shop by Category",
+        "testimonials": {
+            "jane": {
+                "title": "Software developer",
+                "quote": "The best service I have used. Outstanding quality and great customer support. Highly recommended!"
+            },
+            "john": {
+                "title": "Marketing manager",
+                "quote": "Great products and an even better team. They went beyond our expectations."
+            },
+            "emily": {
+                "title": "Graphic designer",
+                "quote": "Smooth and intuitive from start to finish. I finally found a store that gets creative needs."
+            }
+        },
+        "shopNow": "Shop Now",
+        "learnMore": "Learn More",
+        "bestChoices": "Best choices",
+        "featuredProducts": "Featured products",
+        "exploreAll": "Explore all products",
+        "flashSale": "The private sale",
+        "flashSaleText": "Limited-time deals on selected products.",
+        "shopOffers": "Shop offers now",
+        "aboutLabel": "About our story",
+        "aboutHeadline": "Crafting quality, defining style.",
+        "philosophy": "Our philosophy",
+        "philosophyLead": "We started with a simple idea:",
+        "philosophyHighlight": "why can't high-quality products also be stylish and affordable?",
+        "philosophyBody": "That question started our search for the best materials. We believe everything you own should tell a story of passion, craftsmanship and style.",
+        "aboutImageAlt": "Our team at work",
+        "testimonialsLabel": "Testimonials",
+        "testimonialsTitle": "What our customers say",
+        "testimonialsText": "Trusted by thousands of customers. Join our community of happy shoppers.",
+        "newsletterTitle": "Stay updated with our deals",
+        "newsletterText": "Subscribe to get 10% off your first order.",
+        "join": "Join",
+        "features": {
+            "shipping": {
+                "title": "Fast shipping",
+                "desc": "Get your orders delivered to your door as fast as possible."
+            },
+            "payment": {
+                "title": "Secure payment",
+                "desc": "Your transactions are protected with full encryption."
+            },
+            "support": {
+                "title": "24/7 support",
+                "desc": "Our support team is here to help around the clock."
+            }
+        },
+        "aboutFeatures": {
+            "quality": {
+                "name": "Unmatched quality",
+                "description": "We source the finest materials so our products last and exceed your expectations."
+            },
+            "design": {
+                "name": "Innovative designs",
+                "description": "We stay ahead of trends to bring you modern products you won't find elsewhere."
+            },
+            "shipping": {
+                "name": "Fast & reliable shipping",
+                "description": "Your order reaches your door quickly, with tracking on every package."
+            },
+            "support": {
+                "name": "Exceptional support",
+                "description": "Our support team is here around the clock for any question."
+            }
+        },
+        "marquee": [
+            "Curated quality",
+            "Secure checkout",
+            "Free shipping over $50",
+            "Hand-picked pieces",
+            "Crafted with care",
+            "24/7 support"
+        ],
+        "featuresLabel": "The promise",
+        "featuresTitle": "Small details, felt everywhere",
+        "flashSaleEyebrow": "Limited time",
+        "newsletterEyebrow": "The inner circle"
+    },
+    "about": {
+        "aboutUs": "About Us",
+        "mission": "Our Mission",
+        "vision": "Our Vision",
+        "values": "Our Values",
+        "history": "Our Story"
+    },
+    "contact": {
+        "contactUs": "Contact Us",
+        "email": "Email",
+        "phone": "Phone",
+        "address": "Address",
+        "hours": "Business Hours",
+        "message": "Message",
+        "sendMessage": "Send Message",
+        "messageSent": "Message sent successfully!",
+        "messageFailed": "Failed to send message"
+    },
+    "logout": "Logout",
+    "login": "Login",
+    "register": "Register",
+    "language": "Language",
+    "english": "English",
+    "arabic": "العربية",
+    "navbar": {
+        "home": "Home",
+        "products": "Products",
+        "cart": "Cart",
+        "wishlist": "Wishlist",
+        "orders": "My Orders",
+        "profile": "Profile",
+        "myOrders": "My Orders",
+        "about": "About Us",
+        "contact": "Contact",
+        "dashboard": "Dashboard",
+        "login": "Login",
+        "logout": "Logout",
+        "toggleMenu": "Toggle navigation menu",
+        "cartWithCount": "Cart, {{count}} items"
+    },
+    "products": {
+        "title": "Products",
+        "allProducts": "All Products",
+        "products": "Products",
+        "product": "Product",
+        "featured": "Featured",
+        "newArrivals": "New Arrivals",
+        "categories": "Categories",
+        "allCategories": "All",
+        "price": "Price",
+        "search": "Search products...",
+        "searchPlaceholder": "Search products...",
+        "filter": "Filter",
+        "results": "results",
+        "sortBy": "Sort By",
+        "sortRelevance": "Relevance",
+        "sortPriceLow": "Price: Low to High",
+        "sortPriceHigh": "Price: High to Low",
+        "sortRating": "Top Rated",
+        "sortByPopular": "Most Popular",
+        "sortByNewest": "Newest",
+        "sortByPriceAsc": "Price: Low to High",
+        "sortByPriceDesc": "Price: High to Low",
+        "inStock": "In Stock",
+        "outOfStock": "Out of Stock",
+        "addToCart": "Add to Cart",
+        "adding": "Adding...",
+        "viewDetails": "View Details",
+        "noProducts": "No products found",
+        "noProductsDescription": "Try adjusting your filters or search terms",
+        "productDetails": "Product Details",
+        "description": "Description",
+        "specifications": "Specifications",
+        "reviews": "Reviews",
+        "rating": "Rating",
+        "quantity": "Quantity",
+        "selectQuantity": "Select Quantity",
+        "category": "Category",
+        "brand": "Brand",
+        "sku": "SKU",
+        "discoverCollection": "Discover Our Collection",
+        "findPerfectItem": "Find the perfect item from our curated collection of high-quality goods.",
+        "general": "General",
+        "add": "Add",
+        "reviewsCount": "{{count}} reviews",
+        "inStockCount": "In stock ({{count}} left)",
+        "outOfStockMessage": "This product is currently unavailable.",
+        "outOfStockHint": "Check similar products below or come back later.",
+        "buyNow": "Buy Now",
+        "updating": "Updating...",
+        "backToProducts": "Back to products",
+        "share": "Share",
+        "linkCopied": "Link copied",
+        "freeShippingOver": "Free shipping over {{amount}}",
+        "securePayment": "Secure payment",
+        "easyReturns": "Easy returns",
+        "noDescription": "No description yet.",
+        "youMightAlsoLike": "You might also like",
+        "similarIn": "More in {{category}}",
+        "viewAllIn": "View all in {{category}}",
+        "loadError": "We couldn't load products.",
+        "inYourCart": "{{count}} already in your cart",
+        "viewFullDetails": "View full details",
+        "lowStock": "Only {{count}} left",
+        "inStockShort": "In stock",
+        "aboutThisItem": "About this item",
+        "seeFullDescription": "See full description",
+        "productDescription": "Product description",
+        "gallery": "Product images",
+        "imageOf": "Image {{n}} of {{total}}",
+        "openGallery": "Open full-screen gallery",
+        "closeGallery": "Close gallery",
+        "previousImage": "Previous image",
+        "nextImage": "Next image",
+        "clickToExpand": "Click to expand"
+    },
+    "cart": {
+        "cart": "Shopping Cart",
+        "yourCart": "Your Cart",
+        "items": "items",
+        "item": "item",
+        "empty": "Your cart is empty",
+        "emptyDescription": "Start shopping to add items to your cart",
+        "continueShopping": "Continue Shopping",
+        "checkout": "Checkout",
+        "subtotal": "Subtotal",
+        "shipping": "Shipping",
+        "tax": "Tax",
+        "total": "Total",
+        "quantity": "Quantity",
+        "price": "Price",
+        "remove": "Remove",
+        "update": "Update",
+        "addMore": "Add More",
+        "itemAddedToCart": "Item added to cart!",
+        "itemRemovedFromCart": "Item removed from cart",
+        "cartUpdated": "Cart updated successfully",
+        "estimatedTotal": "Estimated Total",
+        "freeShipping": "Free Shipping",
+        "expressShipping": "Express Shipping",
+        "startShopping": "Start Shopping",
+        "errors": {
+            "outOfStock": "Sorry, there isn't enough stock for that quantity.",
+            "notFound": "This product is no longer available.",
+            "invalid": "That quantity can't be added.",
+            "failed": "We couldn't update your cart. Please try again."
+        },
+        "inCart": "in cart",
+        "inCartLabel": "{{name}} quantity in cart",
+        "decrease": "Decrease quantity",
+        "increase": "Increase quantity",
+        "maxReached": "Maximum available quantity reached"
+    },
+    "checkout": {
+        "checkout": "Checkout",
+        "step": "Step",
+        "cart": "Cart",
+        "shipping": "Shipping",
+        "payment": "Payment",
+        "confirmation": "Confirmation",
+        "shippingAddress": "Shipping Address",
+        "billingAddress": "Billing Address",
+        "sameBillingAddress": "Same as shipping address",
+        "firstName": "First Name",
+        "lastName": "Last Name",
+        "email": "Email",
+        "phone": "Phone",
+        "address": "Address",
+        "city": "City",
+        "state": "State",
+        "zipCode": "Zip Code",
+        "country": "Country",
+        "shippingMethod": "Shipping Method",
+        "standardShipping": "Standard Shipping (5-7 days)",
+        "expressShipping": "Express Shipping (2-3 days)",
+        "overnightShipping": "Overnight Shipping",
+        "paymentMethod": "Payment Method",
+        "creditCard": "Credit Card",
+        "debitCard": "Debit Card",
+        "payPal": "PayPal",
+        "applePay": "Apple Pay",
+        "googlePay": "Google Pay",
+        "cardNumber": "Card Number",
+        "expiryDate": "Expiry Date",
+        "cvv": "CVV",
+        "cardholderName": "Cardholder Name",
+        "placeOrder": "Place Order",
+        "continueToPayment": "Continue to Payment",
+        "continueShopping": "Continue Shopping",
+        "orderSummary": "Order Summary",
+        "orderCreated": "Order created successfully!",
+        "orderFailed": "Order creation failed. Please try again.",
+        "backToCart": "Back to Cart",
+        "completePurchase": "Complete Purchase",
+        "processingPayment": "Processing payment...",
+        "orderNumber": "Order #",
+        "orderStatus": "Order Status",
+        "confirmationTitle": "Order confirmed",
+        "thankYou": "Thanks for your purchase! Your order is being prepared.",
+        "checkoutHint": "Complete your shipping and payment details to finalize your order.",
+        "securePayment": "Secure Payment",
+        "sslEncrypted": "SSL Encrypted",
+        "emptyCartMessage": "Your cart is empty. Add items before checking out.",
+        "completeShippingInfo": "Please complete all shipping fields.",
+        "completeCardInfo": "Please complete all card fields.",
+        "cartNotFound": "Unable to locate your cart.",
+        "orderStatusPending": "Pending",
+        "orderStatusPaid": "Paid",
+        "orderStatusProcessing": "Processing",
+        "orderStatusShipped": "Shipped",
+        "orderStatusDelivered": "Delivered",
+        "total": "Total",
+        "subtotal": "Subtotal",
+        "tax": "Tax",
+        "free": "Free",
+        "cashOnDelivery": "Cash on Delivery",
+        "paypalNote": "You will be redirected to PayPal to complete payment.",
+        "codNote": "Pay when your order is delivered.",
+        "successTitle": "Order Confirmed!",
+        "successMessage": "Your order",
+        "viewOrders": "View My Orders",
+        "cartEmpty": "Your cart is empty",
+        "processing": "Processing...",
+        "first_name": "First Name",
+        "last_name": "Last Name",
+        "zip_code": "Zip Code",
+        "mock": {
+            "title": "Test mode",
+            "subtitle": "Payments are simulated. No real money moves.",
+            "hint": "Click a card to fill it. Any future expiry date and any CVC work.",
+            "outcomes": {
+                "success": "Approved",
+                "requires_3ds": "3-D Secure",
+                "card_declined": "Declined",
+                "insufficient_funds": "No funds",
+                "expired_card": "Expired",
+                "incorrect_cvc": "Wrong CVC",
+                "processing_error": "Error"
+            },
+            "errors": {
+                "invalid_number": "This card number is not valid.",
+                "invalid_expiry": "Enter the expiry date as MM/YY.",
+                "invalid_cvc": "Enter the 3 or 4 digit security code.",
+                "missing_name": "Enter the cardholder name.",
+                "not_test_card": "Test mode: use one of the test cards above. Real cards are not accepted.",
+                "expired_card": "This card has expired.",
+                "card_declined": "Your card was declined.",
+                "insufficient_funds": "Your card has insufficient funds.",
+                "incorrect_cvc": "The security code is incorrect.",
+                "processing_error": "The bank could not process the payment. Try again.",
+                "authentication_failed": "Card authentication failed. You were not charged.",
+                "paypal_cancelled": "PayPal payment was cancelled."
+            },
+            "bankName": "Your Bank",
+            "sandbox": "Sandbox",
+            "threeDsTitle": "Confirm it is you",
+            "threeDsText": "Your bank asks you to approve this payment (3-D Secure test).",
+            "authenticate": "Complete authentication",
+            "fail": "Fail authentication",
+            "paypalTitle": "Pay with PayPal",
+            "paypalText": "Approve this payment from your PayPal sandbox account.",
+            "approve": "Approve payment",
+            "cancel": "Cancel and return",
+            "paypalNote": "A PayPal sandbox window opens when you place the order.",
+            "onlyCod": "Online payments are not available yet. You can pay cash on delivery.",
+            "stageAuthorizing": "Authorizing payment…",
+            "stagePlacing": "Placing your order…",
+            "stageCapturing": "Confirming payment…",
+            "paid": "Paid",
+            "pendingPayment": "Pending",
+            "reference": "Reference",
+            "testNote": "Test payment: no real money was charged.",
+            "secureTest": "Test mode · no real charge"
+        },
+        "rememberMe": "Remember my details on this device (stored encrypted, never your card).",
+        "errors": {
+            "invalid": "Some details are missing or invalid. Check the highlighted fields.",
+            "cartEmpty": "Your cart is empty.",
+            "outOfStock": "Some items just went out of stock. Your cart has been updated.",
+            "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
+            "unavailable": "Checkout is temporarily unavailable. Please try again later.",
+            "failed": "We couldn't place your order. Please try again."
+        }
+    },
+    "wishlist": {
+        "title": "My Wishlist",
+        "empty": "Your wishlist is empty. Browse products to save your favorites.",
+        "added": "Added to wishlist",
+        "removed": "Removed from wishlist",
+        "toggle": "Toggle wishlist",
+        "remove": "Remove from wishlist"
+    },
+    "orders": {
+        "title": "My orders",
+        "empty": "No orders on this device yet.",
+        "orderNumber": "Order",
+        "continueShopping": "Continue Shopping",
+        "deviceNote": "Orders placed on this device appear here. On another device, use your order number and email below.",
+        "cancel": "Cancel order",
+        "cancelled": "Your order was cancelled.",
+        "forgetMe": "Forget my details and orders on this device",
+        "forgotten": "Your details were removed from this device.",
+        "removedProduct": "Product no longer available",
+        "tracking": "Tracking",
+        "trackTitle": "Track an order",
+        "trackHint": "Enter the order number from your confirmation and the email you used.",
+        "orderNumberLabel": "Order number",
+        "trackButton": "Find order",
+        "trackFound": "Order {{number}} added to this device.",
+        "status": {
+            "pending": "Pending",
+            "processing": "Processing",
+            "shipped": "Shipped",
+            "delivered": "Delivered",
+            "completed": "Completed",
+            "cancelled": "Cancelled",
+            "refunded": "Refunded"
+        },
+        "method": {
+            "credit_card": "Card",
+            "paypal": "PayPal",
+            "cash_on_delivery": "Cash on delivery"
+        },
+        "paymentStatus": {
+            "pending": "payment pending",
+            "paid": "paid",
+            "failed": "payment failed",
+            "refunded": "refunded"
+        },
+        "errors": {
+            "numberRequired": "Enter your order number",
+            "numberFormat": "Order numbers look like BC-100001",
+            "notFound": "No order matches this number and email.",
+            "rateLimited": "Too many attempts. Please wait a few minutes.",
+            "invalid": "Check the order number and email.",
+            "failed": "Something went wrong. Please try again.",
+            "notPending": "This order is already being processed and can't be cancelled here. Contact us.",
+            "cancelFailed": "We couldn't cancel this order. Please contact us."
+        }
+    },
+    "profile": {
+        "myProfile": "My Profile",
+        "profile": "Profile",
+        "personalInfo": "Personal Information",
+        "firstName": "First Name",
+        "lastName": "Last Name",
+        "email": "Email",
+        "phone": "Phone",
+        "address": "Address",
+        "city": "City",
+        "state": "State",
+        "zipCode": "Zip Code",
+        "country": "Country",
+        "edit": "Edit Profile",
+        "save": "Save Changes",
+        "cancel": "Cancel",
+        "editProfile": "Edit Profile",
+        "changePassword": "Change Password",
+        "currentPassword": "Current Password",
+        "newPassword": "New Password",
+        "confirmPassword": "Confirm Password",
+        "updateSuccess": "Profile updated successfully!",
+        "updateError": "Failed to update profile",
+        "passwordChanged": "Password changed successfully!",
+        "title": "My Profile",
+        "saving": "Saving...",
+        "saved": "Changes saved"
+    },
+    "orderSummary": {
+        "title": "Order Summary",
+        "haveCoupon": "Have a coupon?",
+        "discountCode": "Discount code",
+        "apply": "Apply",
+        "invalidCoupon": "Invalid coupon code",
+        "subtotal": "Subtotal",
+        "shipping": "Shipping",
+        "free": "Free",
+        "total": "Total",
+        "discount": "Discount ({{percent}}%)",
+        "proceedToCheckout": "Proceed to Checkout",
+        "estimatedDelivery": "Estimated delivery by",
+        "securePayments": "Secure Payments",
+        "tax": "Tax ({{percent}}%)",
+        "toFreeShipping": "Add {{amount}} more for free shipping"
+    },
+    "hero": {
+        "welcome": "Welcome to",
+        "bestDeals": "the Best Deals",
+        "modernElectronics": "Modern Electronics",
+        "fastDelivery": "Fast Delivery",
+        "description": "A hand-picked collection of quality essentials, chosen with care and delivered to your door.",
+        "shopNow": "Discover the collection",
+        "badge": "NEW COLLECTION 2026",
+        "eyebrow": "Maison B·Customer — Est. 2026",
+        "titleLine1": "Curated pieces",
+        "titleLine2": "for a life",
+        "titleAccent": "beautifully lived.",
+        "explore": "Our story",
+        "scroll": "Scroll",
+        "ring": "B·Customer • Curated with care • Est. 2026 • "
+    },
+    "orderDetails": "Order Details",
+    "shippingAddress": "Shipping Address",
+    "items": "Items",
+    "quantity": "Quantity",
+    "price": "Price",
+    "subtotal": "Subtotal",
+    "shipping": "Shipping",
+    "tax": "Tax",
+    "total": "Total",
+    "estimatedDelivery": "Estimated Delivery",
+    "trackingNumber": "Tracking Number",
+    "footer": {
+        "aboutUs": "About Us",
+        "contact": "Contact",
+        "privacy": "Privacy Policy",
+        "terms": "Terms of Service",
+        "faq": "FAQ",
+        "blog": "Blog",
+        "careers": "Careers",
+        "copyright": "© 2024 Customer Store. All rights reserved.",
+        "tagline": "Quality, chosen with care. A curated house of essentials for a refined everyday.",
+        "shop": "Shop",
+        "support": "Support",
+        "legal": "Legal",
+        "home": "Home",
+        "allProducts": "All products",
+        "cart": "Shopping cart",
+        "loginRegister": "Login / Register",
+        "contactUs": "Contact us",
+        "shippingPolicy": "Shipping policy",
+        "trackOrder": "Track your order",
+        "refundPolicy": "Refund policy",
+        "newsletterTitle": "Subscribe to our newsletter",
+        "newsletterText": "Get the latest updates and exclusive offers.",
+        "emailAddress": "Email address",
+        "emailPlaceholder": "Enter your email",
+        "subscribe": "Subscribe",
+        "rights": "© {{year}} {{name}}. All rights reserved.",
+        "backToTop": "Back to top"
+    },
+    "notifications": {
+        "success": "Success",
+        "error": "Error",
+        "warning": "Warning",
+        "info": "Information",
+        "retry": "Retry",
+        "tryAgain": "Try Again"
+    },
+    "validation": {
+        "required": "This field is required",
+        "invalidEmail": "Please enter a valid email",
+        "passwordTooShort": "Password must be at least 6 characters",
+        "passwordMismatch": "Passwords do not match",
+        "invalidPhone": "Please enter a valid phone number",
+        "invalidZipCode": "Please enter a valid zip code",
+        "emailRequired": "Enter your email address",
+        "passwordRequired": "Enter your password",
+        "repeatPasswordRequired": "Repeat your password",
+        "nameRequired": "Enter your full name",
+        "nameTooShort": "Name must be at least 2 characters",
+        "phoneRequired": "Enter your phone number"
+    },
+    "notFound": {
+        "title": "Page not found",
+        "message": "The page you are looking for does not exist or was moved.",
+        "backHome": "Back to home",
+        "productTitle": "Product not found",
+        "productMessage": "This product is no longer available.",
+        "browseProducts": "Browse products"
+    },
+    "seo": {
+        "homeTitle": "B-Customer | Curated quality, delivered with care",
+        "homeDescription": "Browse featured products, flash sales and new arrivals.",
+        "siteDescription": "Shop quality products online with fast delivery.",
+        "productsTitle": "All products",
+        "productsDescription": "Browse our full catalog and filter by category, price and rating.",
+        "categoryTitle": "{{category}} products",
+        "categoryDescription": "Shop {{category}}: browse the full range with prices and ratings.",
+        "productFallbackDescription": "Buy {{name}} online."
+    },
+    "filters": {
+        "title": "Filter & Sort",
+        "viewAs": "View as",
+        "grid": "Grid",
+        "carousel": "Carousel",
+        "priceRange": "Price range",
+        "apply": "Apply filters"
+    },
+    "emailConfirm": {
+        "title": "Verify your email",
+        "sentTo": "We sent a confirmation link to",
+        "resend": "Resend email",
+        "resending": "Resending...",
+        "resent": "Verification email sent again. Please check your inbox.",
+        "resendFailed": "Failed to resend. Try again later.",
+        "didntReceive": "Didn't receive the email? Check your spam folder or wait a few minutes.",
+        "goToLogin": "Go to login",
+        "backHome": "Back to home"
+    },
+    "pages": {
+        "lastUpdated": "Last updated: December 2026",
+        "contact": {
+            "title": "Contact us",
+            "intro": "Questions about an order, a product or anything else? We are happy to help.",
+            "cta": "Email our team",
+            "sections": [
+                {
+                    "title": "Orders",
+                    "body": "For questions about an order, include your order number from the My Orders page so we can help you faster."
+                },
+                {
+                    "title": "Response time",
+                    "body": "We answer every message within one business day, usually much sooner."
+                },
+                {
+                    "title": "Account",
+                    "body": "You can update your name, phone number and address any time from your profile page."
+                }
+            ]
+        },
+        "faq": {
+            "title": "Frequently asked questions",
+            "intro": "Quick answers to the questions we hear most.",
+            "sections": [
+                {
+                    "title": "How do I place an order?",
+                    "body": "Add products to your cart, open the cart and continue to checkout. You need an account so we can keep track of your orders."
+                },
+                {
+                    "title": "How much is shipping?",
+                    "body": "Shipping is free on orders of $50 or more. Smaller orders have a flat $10 shipping fee."
+                },
+                {
+                    "title": "Which payment methods do you accept?",
+                    "body": "You can pay by card or choose cash on delivery at checkout."
+                },
+                {
+                    "title": "Can I cancel my order?",
+                    "body": "Yes. While an order is still pending, you can cancel it from the My Orders page and the items return to stock."
+                },
+                {
+                    "title": "How do I track my order?",
+                    "body": "Open My Orders to see the status of every order. When an order ships, its tracking number appears there."
+                }
+            ]
+        },
+        "shipping": {
+            "title": "Shipping policy",
+            "intro": "How and when your order reaches you.",
+            "sections": [
+                {
+                    "title": "Shipping costs",
+                    "body": "Orders of $50 or more ship for free. Below that, a flat $10 shipping fee applies. The exact amount is shown in your cart before you pay."
+                },
+                {
+                    "title": "Processing",
+                    "body": "Orders are prepared after they are confirmed. You can follow each step on the My Orders page."
+                },
+                {
+                    "title": "Tracking",
+                    "body": "When your order ships, its tracking number is added to the order so you can follow the delivery."
+                }
+            ]
+        },
+        "privacy": {
+            "title": "Privacy policy",
+            "intro": "What we collect, why we collect it and how we protect it.",
+            "sections": [
+                {
+                    "title": "What we collect",
+                    "body": "Your name, email, phone number and shipping address, plus your cart, wishlist and order history."
+                },
+                {
+                    "title": "Payments",
+                    "body": "We never store your full card number or security code. Only a masked card number is kept with the order."
+                },
+                {
+                    "title": "How we use it",
+                    "body": "Only to run your account, process and deliver your orders and answer your questions. We do not sell your data."
+                },
+                {
+                    "title": "Your choices",
+                    "body": "You can update your profile at any time, and contact us to ask for your data to be deleted."
+                }
+            ]
+        },
+        "terms": {
+            "title": "Terms of service",
+            "intro": "The rules for using this store.",
+            "sections": [
+                {
+                    "title": "Accounts",
+                    "body": "You are responsible for keeping your login details safe and for activity on your account."
+                },
+                {
+                    "title": "Prices and stock",
+                    "body": "Prices are confirmed when you place the order. If an item runs out of stock, the order cannot be placed for that item."
+                },
+                {
+                    "title": "Orders",
+                    "body": "An order is accepted once it appears in My Orders. We may cancel an order in case of an error, and we will let you know."
+                }
+            ]
+        },
+        "refunds": {
+            "title": "Refund policy",
+            "intro": "If something is not right, we will make it right.",
+            "sections": [
+                {
+                    "title": "Cancelling",
+                    "body": "Pending orders can be cancelled from My Orders at any time before they are processed."
+                },
+                {
+                    "title": "Refunds",
+                    "body": "Paid orders that are cancelled are refunded to the original payment method."
+                },
+                {
+                    "title": "Need help?",
+                    "body": "Contact us with your order number and we will find a solution together."
+                }
+            ]
+        }
+    }
+}
