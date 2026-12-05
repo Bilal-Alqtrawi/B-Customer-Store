@@ -19,9 +19,12 @@ import "@/storefront/styles/store.css";
 
 // Latin: Cormorant (display serif) + Manrope (UI). Arabic: Alexandria (display: modern, clear at large sizes),
 // IBM Plex Sans Arabic (UI). The wordmark is Latin in both languages.
+// Performance: only weights the store uses (Cormorant: 400/500/600 incl. italic; no 700), and the
+// Arabic body font is not preloaded (each preload is downloaded on BOTH locales; on /ar the
+// browser still fetches it as soon as the CSS applies, display: swap avoids blank text).
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
   variable: "--font-cormorant",
   display: "swap",
@@ -33,6 +36,7 @@ const plexArabic = IBM_Plex_Sans_Arabic({
   weight: ["400", "500", "600", "700"],
   variable: "--font-plex-arabic",
   display: "swap",
+  preload: false,
 });
 const fontVars = [cormorant, manrope, alexandria, plexArabic].map((f) => f.variable).join(" ");
 

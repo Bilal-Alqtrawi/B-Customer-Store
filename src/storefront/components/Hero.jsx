@@ -23,8 +23,10 @@ import Magnetic from "./experience/Magnetic";
 function MaskLine({ text, delay, className = "" }) {
   return (
     <span className="block overflow-hidden pb-[0.08em]">
-      <span className={`hero-mask block ${className}`} style={{ "--d": delay }}>
-        {text}
+      {/* The line style (e.g. the gold shimmer) sits on an inner span: one element can't run
+          two CSS animations from two classes, the later `animation` would cancel the other. */}
+      <span className="hero-mask block" style={{ "--d": delay }}>
+        {className ? <span className={`block ${className}`}>{text}</span> : text}
       </span>
     </span>
   );

@@ -96,6 +96,10 @@ body {
   color: transparent;
   animation: var(--animate-shimmer);
 }
+/* Off-screen shimmer is paused (ShimmerPause.tsx): no repaint for text nobody sees. */
+.text-gold-gradient.is-offscreen {
+  animation-play-state: paused;
+}
 
 /* Film grain on dark sections */
 .grain::after {
@@ -106,6 +110,13 @@ body {
   opacity: 0.07;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* Phones: no grain. A blended full-section overlay costs GPU on every scroll frame,
+   and at 7% opacity it is barely visible on a small screen. */
+@media (max-width: 767px) {
+  .grain::after {
+    display: none;
+  }
 }
 
 /* Soft colour glow (colour = text-* utility, e.g. `glow text-gold/15`). A radial gradient, not
@@ -149,13 +160,28 @@ body {
 }
 
 /* Intro curtain: pure CSS so it always leaves, even before hydration.
-   Hidden on later page loads in the same tab (html.intro-seen, set by an inline script). */
+   Hidden on later page loads in the same tab (html.intro-seen, set by an inline script).
+   Short timeline (gone at ~2.1s): logo draws, name fades in, curtain lifts at 1.4s.
+   Keep in sync with INTRO_SCRIPT (Intro.tsx) and --intro-wait below. */
 .intro {
-  animation: intro-out 0.9s var(--ease-luxe) 2.3s forwards;
+  animation: intro-out 0.7s var(--ease-luxe) 1.4s forwards;
 }
 .intro-word {
   opacity: 0;
-  animation: intro-word 0.9s var(--ease-luxe) 1.4s forwards;
+  animation: intro-word 0.7s var(--ease-luxe) 0.8s forwards;
+}
+/* Faster logo draw inside the intro only (the hero mark keeps its own pace). */
+.intro .bm-draw .bm-stroke {
+  animation-duration: 0.6s;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+.intro .bm-draw .bm-letter {
+  animation-duration: 0.8s;
+  animation-delay: 0.45s;
+}
+.intro .bm-draw .bm-dot {
+  animation-duration: 0.45s;
+  animation-delay: 0.95s;
 }
 html.intro-seen .intro {
   display: none;
@@ -179,7 +205,7 @@ html.intro-seen .intro {
 .hero-in { animation-name: hero-in; }
 .hero-mask { animation-name: hero-mask; animation-duration: 1.05s; }
 .hero-pop { animation-name: hero-pop; animation-duration: 1.4s; }
-html.intro-play { --intro-wait: 2.3s; }
+html.intro-play { --intro-wait: 1.4s; }
 @keyframes hero-in {
   from { opacity: 0; transform: translateY(20px); }
 }

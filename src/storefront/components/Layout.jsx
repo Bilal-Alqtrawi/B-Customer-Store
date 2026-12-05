@@ -6,6 +6,7 @@ import Footer from "./Footer";
 import SmoothScroll from "./experience/SmoothScroll";
 import CustomCursor from "./experience/CustomCursor";
 import ScrollProgress from "./experience/ScrollProgress";
+import ShimmerPause from "./experience/ShimmerPause";
 import { useAnnouncement } from "./AnnouncementBar";
 
 function Layout({ children }) {
@@ -19,6 +20,7 @@ function Layout({ children }) {
       <SmoothScroll />
       <ScrollProgress />
       <CustomCursor />
+      <ShimmerPause />
       <Suspense fallback={<div className="h-20" />}>
         <Navbar />
       </Suspense>
