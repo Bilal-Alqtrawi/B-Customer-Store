@@ -26,7 +26,7 @@ export default function FlashSale() {
         >
           <BrandMark />
         </motion.div>
-        <div className="bg-gold/20 absolute -start-32 -top-32 -z-10 size-96 rounded-full blur-[120px]" />
+        <div className="glow text-gold/20 absolute -start-32 -top-32 -z-10 size-96 rounded-full" />
 
         <div className="flex flex-col items-start justify-between gap-10 lg:flex-row lg:items-end">
           <Reveal className="max-w-2xl">

@@ -99,7 +99,6 @@ export default function ShowcaseStage({
                 fill
                 draggable={false}
                 sizes="(max-width: 1024px) 90vw, 40vw"
-                priority={i === 0}
                 className="sc-img object-cover"
               />
             </div>

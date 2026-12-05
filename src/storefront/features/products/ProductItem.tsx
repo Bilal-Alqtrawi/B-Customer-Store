@@ -57,12 +57,12 @@ function ProductItem({ product }: Readonly<ProductItemProps>) {
             )}
             <div className="from-ink/40 absolute inset-0 bg-gradient-to-t via-transparent to-transparent opacity-0 transition-opacity duration-700 group-hover:opacity-100" />
 
-            <span className="bg-background/85 text-primary absolute start-3 top-3 max-w-[calc(100%-4.5rem)] truncate rounded-full px-3 py-1 text-[0.65rem] font-bold tracking-[0.2em] uppercase backdrop-blur rtl:text-xs rtl:tracking-normal">
+            <span className="bg-background/95 text-primary absolute start-3 top-3 max-w-[calc(100%-4.5rem)] truncate rounded-full px-3 py-1 text-[0.65rem] font-bold tracking-[0.2em] uppercase rtl:text-xs rtl:tracking-normal">
               {category}
             </span>
 
             {product.stock === 0 && (
-              <div className="bg-background/60 absolute inset-0 flex items-center justify-center backdrop-blur-sm">
+              <div className="bg-background/70 absolute inset-0 flex items-center justify-center">
                 <span className="bg-ink text-ivory rounded-full px-4 py-1.5 text-xs font-bold tracking-[0.25em] uppercase rtl:tracking-normal">
                   {t("products.outOfStock")}
                 </span>
@@ -80,7 +80,7 @@ function ProductItem({ product }: Readonly<ProductItemProps>) {
               disabled={isToggling}
               aria-pressed={isWishlisted}
               aria-label={t("wishlist.toggle")}
-              className="bg-background/85 hover:bg-ink absolute end-3 top-3 rounded-full p-2.5 backdrop-blur transition-all duration-500 hover:scale-110 [&:hover_svg]:text-gold"
+              className="bg-background/95 hover:bg-ink absolute end-3 top-3 rounded-full p-2.5 transition-all duration-500 hover:scale-110 [&:hover_svg]:text-gold"
             >
               {isWishlisted ? (
                 <HeartSolid className="text-primary size-4.5" />

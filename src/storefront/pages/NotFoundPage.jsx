@@ -9,7 +9,7 @@ function NotFoundPage({ title = "", message = "", linkTo = "/", linkLabel = "" }
 
   return (
     <div className="grain bg-ink text-ivory relative flex min-h-screen items-center justify-center overflow-hidden px-6 py-24">
-      <div className="bg-gold/15 absolute top-1/2 left-1/2 size-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[150px]" />
+      <div className="glow text-gold/15 absolute top-1/2 left-1/2 size-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full" />
       <div className="relative flex flex-col items-center text-center">
         <div className="flex items-center gap-4 sm:gap-6" dir="ltr">
           <span className="font-latin text-gold-gradient text-[8rem] leading-none font-medium sm:text-[11rem]">4</span>

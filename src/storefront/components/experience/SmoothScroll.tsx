@@ -21,7 +21,7 @@ const currentUrl = () => window.location.pathname + window.location.search;
  * - a new page starts at the top;
  * - back/forward returns to where the user was on that page (e.g. a product list);
  * - #hash links are left to the anchor handling.
- * Lenis is off for reduced motion. It pauses while a modal locks the body
+ * Lenis is off for touch devices and reduced motion. It pauses while a modal locks the body
  * (`modal-open` class or overflow hidden).
  */
 export default function SmoothScroll() {
@@ -56,7 +56,9 @@ export default function SmoothScroll() {
 
     let lenis: Lenis | null = null;
     let observer: MutationObserver | null = null;
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // Mouse/trackpad only: touch devices already have native momentum scrolling, and Lenis
+    // would only add a never-ending requestAnimationFrame loop on phones.
+    if (window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
       lenis = new Lenis({ autoRaf: true, lerp: 0.1, anchors: true, allowNestedScroll: true });
       lenisRef.current = lenis;
       const sync = () => {

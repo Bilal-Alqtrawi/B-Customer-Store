@@ -16,7 +16,11 @@ const nextConfig: NextConfig = {
   // memory-hungry. Keep it for production builds only.
   reactCompiler: process.env.NODE_ENV === "production",
   // Transfer receipts (photos/PDF up to 5 MB) are sent to a Server Action.
-  experimental: { serverActions: { bodySizeLimit: "6mb" } },
+  experimental: {
+    serverActions: { bodySizeLimit: "6mb" },
+    // Import only the parts of these packages a file uses (smaller store bundles).
+    optimizePackageImports: ["motion", "@heroicons/react", "react-icons", "swiper"],
+  },
   // Basic hardening for every page (store + admin). No CSP yet: inline scripts
   // (intro script, next-intl) would need nonces first.
   async headers() {
@@ -44,6 +48,10 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    // AVIF first (smallest), WebP fallback. Product photos are the heaviest thing the store loads.
+    formats: ["image/avif", "image/webp"],
+    // Optimized images are cached for a month (URLs of uploads change when the file changes).
+    minimumCacheTTL: 2592000,
     remotePatterns: [
       ...(supabaseHost
         ? [

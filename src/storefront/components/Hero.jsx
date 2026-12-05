@@ -14,7 +14,21 @@ import { Link } from "@/storefront/lib/router";
 import { BrandMark } from "@/storefront/ui/Logo";
 import ProductImage from "@/storefront/ui/ProductImage";
 import Magnetic from "./experience/Magnetic";
-import { EASE_LUXE, MaskText } from "./experience/Reveal";
+
+/**
+ * One title line revealed from behind a mask. Plain CSS (`.hero-mask` in store.css): the hero is
+ * above the fold, so its text must be visible before React hydrates (motion's `initial` kept it
+ * hidden until the JS bundle loaded, which delayed the first paint on slow phones).
+ */
+function MaskLine({ text, delay, className = "" }) {
+  return (
+    <span className="block overflow-hidden pb-[0.08em]">
+      <span className={`hero-mask block ${className}`} style={{ "--d": delay }}>
+        {text}
+      </span>
+    </span>
+  );
+}
 
 /** Circular text around the hero mark. */
 function RingText({ text }) {
@@ -61,54 +75,36 @@ function Hero() {
     >
       {/* Glows + hairline grid */}
       <div aria-hidden="true" className="absolute inset-0 -z-10">
-        <div className="bg-gold/15 absolute -top-40 -start-40 size-[38rem] rounded-full blur-[140px]" />
-        <div className="bg-primary/20 absolute -end-40 bottom-0 size-[32rem] rounded-full blur-[140px]" />
+        <div className="glow text-gold/15 absolute -top-40 -start-40 size-[38rem] rounded-full" />
+        <div className="glow text-primary/20 absolute -end-40 bottom-0 size-[32rem] rounded-full" />
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(201,163,90,0.06)_1px,transparent_1px)] bg-[size:12.5%_100%]" />
       </div>
 
       <div className="container mx-auto grid items-center gap-16 px-6 lg:grid-cols-12 lg:px-8">
         <motion.div style={{ y: contentY, opacity: fade }} className="lg:col-span-7">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.2, ease: EASE_LUXE }}
-            className="mb-8 flex items-center gap-4"
-          >
+          <div className="hero-in mb-8 flex items-center gap-4" style={{ "--d": "0.2s" }}>
             <span className="bg-gold h-px w-12" />
             <span className="text-gold-soft text-xs font-semibold tracking-[0.4em] uppercase">
               {t("hero.eyebrow")}
             </span>
-          </motion.div>
+          </div>
 
-          <MaskText
-            as="h1"
-            lines={[t("hero.titleLine1"), t("hero.titleLine2")]}
-            className="font-display text-[clamp(3rem,8vw,7rem)] leading-[0.95] font-medium"
-            delay={0.25}
-          />
-          <MaskText
-            as="p"
-            lines={[t("hero.titleAccent")]}
-            lineClassName="text-gold-gradient italic"
-            className="font-display text-[clamp(3rem,8vw,7rem)] leading-[1.05] font-medium"
-            delay={0.5}
-          />
+          <h1 className="font-display text-[clamp(3rem,8vw,7rem)] leading-[0.95] font-medium">
+            <MaskLine text={t("hero.titleLine1")} delay="0.25s" />
+            <MaskLine text={t("hero.titleLine2")} delay="0.37s" />
+          </h1>
+          <p className="font-display text-[clamp(3rem,8vw,7rem)] leading-[1.05] font-medium">
+            <MaskLine text={t("hero.titleAccent")} delay="0.5s" className="text-gold-gradient italic" />
+          </p>
 
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.8, ease: EASE_LUXE }}
-            className="text-ivory/65 mt-8 max-w-xl text-lg leading-relaxed"
+          <p
+            className="hero-in text-ivory/65 mt-8 max-w-xl text-lg leading-relaxed"
+            style={{ "--d": "0.8s" }}
           >
             {t("hero.description")}
-          </motion.p>
+          </p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 1, ease: EASE_LUXE }}
-            className="mt-12 flex flex-wrap items-center gap-6"
-          >
+          <div className="hero-in mt-12 flex flex-wrap items-center gap-6" style={{ "--d": "1s" }}>
             <Magnetic>
               <Link
                 to="/products"
@@ -124,17 +120,15 @@ function Hero() {
             >
               {t("hero.explore")}
             </Link>
-          </motion.div>
+          </div>
         </motion.div>
 
         <motion.div
           style={{ y: markY }}
           className="relative mx-auto aspect-square w-full max-w-[26rem] lg:col-span-5"
         >
+          <div className="hero-pop size-full" style={{ "--d": "0.3s" }}>
           <motion.div
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.4, delay: 0.3, ease: EASE_LUXE }}
             style={{ rotateX: rx, rotateY: ry, transformPerspective: 900 }}
             className="relative size-full"
           >
@@ -152,6 +146,7 @@ function Hero() {
               </div>
             )}
           </motion.div>
+          </div>
         </motion.div>
       </div>
 
@@ -160,12 +155,9 @@ function Hero() {
         className="text-ivory/50 absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 text-[0.65rem] tracking-[0.4em] uppercase"
       >
         {t("hero.scroll")}
-        <motion.span
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-        >
+        <span className="hero-bob">
           <ArrowDownIcon className="text-gold size-4" />
-        </motion.span>
+        </span>
       </motion.div>
     </section>
   );

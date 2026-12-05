@@ -11,6 +11,13 @@ import { getPricing } from "@/storefront/lib/pricing";
 
 export const revalidate = 300;
 
+// No product is built ahead of time, but the empty list makes the page ISR: the first visit
+// renders it, later visits get the cached HTML (re-rendered at most every 5 minutes) instead
+// of a Supabase round trip on every view.
+export function generateStaticParams() {
+  return [];
+}
+
 const loadProduct = cache(async (id: string) => {
   try {
     return await getProductById(id);

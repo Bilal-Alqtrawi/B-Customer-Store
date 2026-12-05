@@ -46,7 +46,7 @@ function Testimonials() {
   const t = useSectionT();
   return (
     <section className="grain bg-ink relative overflow-hidden py-28 sm:py-36">
-      <div className="bg-gold/10 absolute -top-40 left-1/2 size-[40rem] -translate-x-1/2 rounded-full blur-[160px]" />
+      <div className="glow text-gold/10 absolute -top-40 left-1/2 size-[40rem] -translate-x-1/2 rounded-full" />
       <div className="relative container mx-auto px-6 lg:px-8">
         <SectionHeading
           onDark
