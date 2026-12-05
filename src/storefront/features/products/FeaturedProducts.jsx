@@ -4,7 +4,7 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
-import { useTranslation } from "react-i18next";
+import { useSectionT } from "@/storefront/providers/SectionContent";
 
 import { useFeaturedProducts } from "./useFeaturedProducts";
 import ProductItem from "./ProductItem";
@@ -12,7 +12,7 @@ import { Link } from "@/storefront/lib/router";
 import { Reveal, SectionHeading } from "@/storefront/components/experience/Reveal";
 
 function FeaturedProducts() {
-  const { t } = useTranslation();
+  const t = useSectionT();
   const { isLoading, data: products, error } = useFeaturedProducts(8);
 
   // Hide the whole section when there is nothing to feature.

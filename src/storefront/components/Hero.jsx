@@ -9,9 +9,10 @@ import {
   useTransform,
 } from "motion/react";
 import { ArrowDownIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
-import { useTranslation } from "react-i18next";
+import { useSectionT } from "@/storefront/providers/SectionContent";
 import { Link } from "@/storefront/lib/router";
 import { BrandMark } from "@/storefront/ui/Logo";
+import ProductImage from "@/storefront/ui/ProductImage";
 import Magnetic from "./experience/Magnetic";
 import { EASE_LUXE, MaskText } from "./experience/Reveal";
 
@@ -30,7 +31,8 @@ function RingText({ text }) {
 }
 
 function Hero() {
-  const { t } = useTranslation();
+  const t = useSectionT();
+  const heroImage = t("image.hero", "");
   const ref = useRef(null);
 
   // Scroll parallax: content drifts up and fades as the hero leaves.
@@ -139,9 +141,16 @@ function Hero() {
             <RingText text={t("hero.ring")} />
             <div className="border-gold/20 absolute inset-[14%] rounded-full border" />
             <div className="from-gold/10 absolute inset-[18%] rounded-full bg-radial to-transparent to-70%" />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <BrandMark animated delay={0.6} className="w-[38%] drop-shadow-[0_20px_60px_rgba(201,163,90,0.35)]" />
-            </div>
+            {heroImage ? (
+              // Image chosen in Store → Landing replaces the brand mark inside the ring.
+              <div className="absolute inset-[18%] overflow-hidden rounded-full">
+                <ProductImage src={heroImage} alt="" fill priority sizes="(max-width: 1024px) 70vw, 26rem" className="object-cover" />
+              </div>
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center">
+                <BrandMark animated delay={0.6} className="w-[38%] drop-shadow-[0_20px_60px_rgba(201,163,90,0.35)]" />
+              </div>
+            )}
           </motion.div>
         </motion.div>
       </div>

@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeftIcon,
   BanknotesIcon,
+  BuildingLibraryIcon,
+  ChatBubbleLeftRightIcon,
   CheckIcon,
   CreditCardIcon,
   LockClosedIcon,
@@ -28,11 +30,16 @@ import TestModePanel from "@/storefront/features/checkout/TestModePanel";
 import MockGatewayDialog from "@/storefront/features/checkout/MockGatewayDialog";
 import SpinnerFullPage from "@/storefront/ui/SpinnerFullPage";
 import { BrandMark } from "@/storefront/ui/Logo";
+import TransferReceipt, { TransferDetails } from "@/storefront/features/checkout/TransferReceipt";
+import { useDeliveryZones, useStoreSettings } from "@/storefront/providers/StoreSettingsProvider";
+import { variantLabel } from "@/storefront/lib/variants";
+import { whatsappLink } from "@/lib/order-message";
 
 const METHOD_ICONS = {
   credit_card: CreditCardIcon,
   paypal: WalletIcon,
   cash_on_delivery: BanknotesIcon,
+  bank_transfer: BuildingLibraryIcon,
 };
 
 const fieldClass =
@@ -91,10 +98,20 @@ export default function Checkout() {
   const [challenge, setChallenge] = useState(null);
   const [stage, setStage] = useState("");
 
-  // Without test mode there is no online gateway yet: only cash on delivery.
-  const methods = mockPaymentsEnabled
-    ? PAYMENT_METHODS
-    : PAYMENT_METHODS.filter((m) => m.id === "cash_on_delivery");
+  // Methods switched on in Store → Settings (card/PayPal only exist in test mode).
+  const settings = useStoreSettings();
+  const zones = useDeliveryZones();
+  const enabled = PAYMENT_METHODS.filter((m) =>
+    m.id === "cash_on_delivery"
+      ? settings.payments.cod
+      : m.id === "bank_transfer"
+        ? settings.payments.transfer
+        : mockPaymentsEnabled,
+  );
+  const methods = enabled.length ? enabled : PAYMENT_METHODS.filter((m) => m.id === "cash_on_delivery");
+  const [zoneId, setZoneId] = useState(null);
+  const zone = zones.length === 1 ? zones[0] : zones.find((z) => z.id === zoneId);
+  const shippingPending = zones.length > 0 && !zone;
   const paymentMethod = methods.some((m) => m.id === chosenMethod) ? chosenMethod : methods[0].id;
 
   const [shippingData, setShippingData] = useState({
@@ -136,7 +153,8 @@ export default function Checkout() {
       ) || 0,
     [cart],
   );
-  const summary = useMemo(() => calculateCartSummary(subtotal), [subtotal]);
+  const summary = useMemo(() => calculateCartSummary(subtotal, zone?.fee), [subtotal, zone?.fee]);
+  const lang = i18n.language === "ar" ? "ar" : "en";
 
   /** Opens the fake bank / PayPal window and waits for the answer. */
   const askGateway = (kind) => new Promise((resolve) => setChallenge({ kind, resolve }));
@@ -144,6 +162,7 @@ export default function Checkout() {
   const { mutateAsync, isPending: isSubmitting } = useMutation({
     mutationFn: async () => {
       if (!cart?.cart_items?.length) throw new CheckoutError("cartEmpty");
+      if (shippingPending) throw new CheckoutError("zoneRequired", ["zoneId"]);
 
       // 1) Gateway first: a decline keeps the cart intact.
       if (paymentMethod === "paypal" && !(await askGateway("paypal"))) {
@@ -163,12 +182,15 @@ export default function Checkout() {
         ...shippingData,
         paymentMethod,
         paymentData: paymentDetails,
-        paymentReference: paymentMethod === "cash_on_delivery" ? undefined : mockReference(),
+        paymentReference:
+          paymentMethod === "credit_card" || paymentMethod === "paypal" ? mockReference() : undefined,
+        zoneId: zone?.id ?? null,
         rememberMe,
+        locale: i18n.language === "ar" ? "ar" : "en",
       });
       if (!res.ok) throw new CheckoutError(res.error, res.fields);
       const { order, payment } = res;
-      return { order, payment };
+      return { order, payment, method: paymentMethod, email: shippingData.email };
     },
     onSuccess: (data) => {
       setResult(data);
@@ -207,8 +229,10 @@ export default function Checkout() {
   if (cartLoading || savedLoading || settingsLoading) return <SpinnerFullPage />;
 
   if (result) {
-    const { order, payment } = result;
+    const { order, payment, method, email } = result;
     const paid = payment?.status === "paid";
+    const waText = `${t("checkout.whatsapp.message", { number: order.order_number })} ${formatPrice(order.total_amount)}`;
+    const waHref = whatsappLink(settings.contact.whatsapp, waText);
     return (
       <div className="mx-auto flex max-w-2xl flex-col items-center px-6 py-24 text-center">
         <motion.div
@@ -217,7 +241,15 @@ export default function Checkout() {
           transition={{ type: "spring", stiffness: 200, damping: 16 }}
           className="bg-ink relative mb-8 flex size-24 items-center justify-center rounded-full"
         >
-          <BrandMark animated className="w-10" />
+          {/* The B mark is the built-in brand: a merchant with its own name/logo gets a plain check. */}
+          {settings.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={settings.logoUrl} alt="" className="size-12 object-contain" />
+          ) : settings.name.en || settings.name.ar ? (
+            <CheckIcon className="text-gold size-10" strokeWidth={2} />
+          ) : (
+            <BrandMark animated className="w-10" />
+          )}
           <span className="bg-gold text-ink absolute -end-1 -bottom-1 flex size-9 items-center justify-center rounded-full">
             <CheckIcon className="size-5" strokeWidth={2.5} />
           </span>
@@ -248,6 +280,20 @@ export default function Checkout() {
         </dl>
         {payment?.payment_data?.mode === "test" && (
           <p className="text-muted mt-4 text-xs">{t("checkout.mock.testNote")}</p>
+        )}
+
+        {method === "bank_transfer" && <TransferReceipt orderId={order.id} email={email} />}
+
+        {waHref && (
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-7 py-3.5 text-sm font-bold text-white transition-opacity hover:opacity-90"
+          >
+            <ChatBubbleLeftRightIcon className="size-5" />
+            {t("checkout.whatsapp.confirm")}
+          </a>
         )}
 
         <Link
@@ -283,10 +329,8 @@ export default function Checkout() {
                   ["lastName", "last_name", "family-name"],
                   ["email", "email", "email"],
                   ["phone", "phone", "tel"],
-                  ["address", "address", "street-address"],
                   ["city", "city", "address-level2"],
-                  ["zipCode", "zip_code", "postal-code"],
-                  ["country", "country", "country-name"],
+                  ["address", "address", "street-address"],
                 ].map(([key, label, autoComplete]) => (
                   <Field
                     key={key}
@@ -296,7 +340,7 @@ export default function Checkout() {
                     dir={key === "email" || key === "phone" ? "ltr" : undefined}
                     invalid={invalidFields.includes(key)}
                     autoComplete={autoComplete}
-                    className={key === "address" ? "sm:col-span-2" : undefined}
+                    className={key === "address" || key === "city" ? "sm:col-span-2" : undefined}
                     value={shippingData[key]}
                     onChange={(e) => {
                       setShippingData((s) => ({ ...s, [key]: e.target.value }));
@@ -305,6 +349,47 @@ export default function Checkout() {
                   />
                 ))}
               </div>
+              {zones.length > 0 && (
+                <fieldset className="mt-6">
+                  <legend
+                    className={cn(
+                      "mb-3 text-[0.7rem] font-semibold tracking-[0.18em] uppercase",
+                      invalidFields.includes("zoneId") ? "text-red-700" : "text-muted",
+                    )}
+                  >
+                    {t("checkout.deliveryArea")}
+                  </legend>
+                  <div role="radiogroup" className="grid gap-3 sm:grid-cols-2">
+                    {zones.map((z) => {
+                      const active = zone?.id === z.id;
+                      return (
+                        <button
+                          key={z.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => {
+                            setZoneId(z.id);
+                            setInvalidFields((f) => f.filter((x) => x !== "zoneId"));
+                          }}
+                          className={cn(
+                            "flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-start text-sm font-semibold transition-all",
+                            active ? "border-gold bg-ink text-ivory" : "border-line bg-background hover:border-gold/60",
+                            invalidFields.includes("zoneId") && !active && "border-red-300",
+                          )}
+                        >
+                          <span>{z.name[lang]}</span>
+                          <span className={active ? "text-gold" : "text-muted"}>
+                            {summary.subtotal > 0 && calculateCartSummary(subtotal, z.fee).shipping === 0
+                              ? t("checkout.free")
+                              : formatPrice(z.fee)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              )}
               <label className="text-muted mt-5 flex cursor-pointer items-start gap-3 text-sm">
                 <input
                   type="checkbox"
@@ -357,9 +442,6 @@ export default function Checkout() {
                   })}
                 </div>
 
-                {!mockPaymentsEnabled && (
-                  <p className="text-muted text-sm">{t("checkout.mock.onlyCod")}</p>
-                )}
 
                 <AnimatePresence mode="wait">
                   {paymentMethod === "credit_card" && (
@@ -428,6 +510,11 @@ export default function Checkout() {
                       {t("checkout.mock.paypalNote")}
                     </motion.p>
                   )}
+                  {paymentMethod === "bank_transfer" && (
+                    <motion.div key="transfer" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                      <TransferDetails />
+                    </motion.div>
+                  )}
                   {paymentMethod === "cash_on_delivery" && (
                     <motion.p key="cod" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-muted text-sm">
                       {t("checkout.codNote")}
@@ -444,7 +531,11 @@ export default function Checkout() {
               {cart?.cart_items?.map((item) => (
                 <li key={item.id} className="flex justify-between gap-4 text-sm">
                   <span className="text-ivory/75">
-                    {productName(item.product, i18n.language)} <span className="text-gold">× {item.quantity}</span>
+                    {productName(item.product, i18n.language)}
+                    {item.variant_values?.length > 0 && (
+                      <span className="text-ivory/50"> ({variantLabel(item.product.options ?? [], item.variant_values, i18n.language)})</span>
+                    )}{" "}
+                    <span className="text-gold">× {item.quantity}</span>
                   </span>
                   <span>{formatPrice(item.unit_price * item.quantity)}</span>
                 </li>
@@ -457,15 +548,25 @@ export default function Checkout() {
               </div>
               <div className="flex justify-between">
                 <dt className="text-ivory/60">{t("checkout.shipping")}</dt>
-                <dd>{summary.shipping === 0 ? t("checkout.free") : formatPrice(summary.shipping)}</dd>
+                <dd>
+                  {shippingPending
+                    ? t("checkout.chooseArea")
+                    : summary.shipping === 0
+                      ? t("checkout.free")
+                      : formatPrice(summary.shipping)}
+                </dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-ivory/60">{t("checkout.tax")}</dt>
-                <dd>{formatPrice(summary.tax)}</dd>
-              </div>
+              {summary.tax > 0 && (
+                <div className="flex justify-between">
+                  <dt className="text-ivory/60">{t("checkout.tax")}</dt>
+                  <dd>{formatPrice(summary.tax)}</dd>
+                </div>
+              )}
               <div className="border-ivory/10 flex items-baseline justify-between border-t pt-4">
                 <dt className="font-semibold">{t("checkout.total")}</dt>
-                <dd className="text-gold-gradient text-3xl font-bold">{formatPrice(summary.total)}</dd>
+                <dd className="text-gold-gradient text-3xl font-bold">
+                  {formatPrice(shippingPending ? summary.total - summary.shipping : summary.total)}
+                </dd>
               </div>
             </dl>
 

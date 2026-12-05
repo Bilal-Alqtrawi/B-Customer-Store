@@ -6,7 +6,7 @@ const ORDER_SELECT = `
   *,
   user:users ( id, full_name, email, phone_number ),
   order_items (
-    id, order_id, product_id, quantity, unit_price, subtotal,
+    id, order_id, product_id, variant_id, variant_label, quantity, unit_price, subtotal,
     product:products ( id, name, image_urls )
   ),
   payments ( * )
@@ -38,6 +38,12 @@ export async function getOrders(): Promise<Order[]> {
 
   if (error) handleSupabaseError(error, "Failed to fetch orders");
   return ((data ?? []) as unknown as Order[]).map(normalize);
+}
+
+export async function getOrder(id: string): Promise<Order | null> {
+  const { data, error } = await supabase.from("orders").select(ORDER_SELECT).eq("id", id).maybeSingle();
+  if (error) handleSupabaseError(error, "Failed to fetch order");
+  return data ? normalize(data as unknown as Order) : null;
 }
 
 export async function getOrdersByEmail(email: string): Promise<Order[]> {
@@ -91,4 +97,11 @@ export async function updateOrderNotes(input: {
 export async function deleteOrder(id: string): Promise<void> {
   const { error } = await supabase.from("orders").delete().eq("id", id);
   if (error) handleSupabaseError(error, "Failed to delete order");
+}
+
+/** Admin: short-lived link to a transfer receipt in the private `receipts` bucket. */
+export async function getReceiptUrl(path: string): Promise<string> {
+  const { data, error } = await supabase.storage.from("receipts").createSignedUrl(path, 60 * 10);
+  if (error || !data) throw new Error(error?.message ?? "Receipt not found");
+  return data.signedUrl;
 }

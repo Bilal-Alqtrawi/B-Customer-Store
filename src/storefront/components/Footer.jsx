@@ -1,8 +1,10 @@
-import { FaFacebookF, FaInstagram, FaXTwitter } from "react-icons/fa6";
+import { FaFacebookF, FaInstagram, FaTiktok, FaWhatsapp, FaXTwitter } from "react-icons/fa6";
 import { scrollToTop } from "@/storefront/components/experience/SmoothScroll";
 import { ArrowUpIcon } from "@heroicons/react/24/outline";
 import { useTranslation } from "react-i18next";
-import Logo from "../ui/Logo";
+import StoreLogo from "../ui/StoreLogo";
+import { useStoreSettings } from "@/storefront/providers/StoreSettingsProvider";
+import { storeName } from "@/storefront/lib/store-settings";
 import { Link } from "@/storefront/lib/router";
 import { Reveal } from "./experience/Reveal";
 
@@ -35,14 +37,26 @@ const COLUMNS = [
   },
 ];
 
+/** Social links from Store → Settings; only the filled ones are shown. */
 const SOCIAL = [
-  { label: "Instagram", icon: FaInstagram, href: "https://instagram.com" },
-  { label: "Facebook", icon: FaFacebookF, href: "https://facebook.com" },
-  { label: "X", icon: FaXTwitter, href: "https://x.com" },
+  { key: "instagram", label: "Instagram", icon: FaInstagram },
+  { key: "facebook", label: "Facebook", icon: FaFacebookF },
+  { key: "tiktok", label: "TikTok", icon: FaTiktok },
+  { key: "x", label: "X", icon: FaXTwitter },
 ];
 
+/** wa.me wants digits only (international format, no +). */
+const whatsappUrl = (n) => `https://wa.me/${n.replace(/\D/g, "")}`;
+
 function Footer() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const settings = useStoreSettings();
+  const socials = [
+    ...SOCIAL.filter((s) => settings.socials[s.key]).map((s) => ({ ...s, href: settings.socials[s.key] })),
+    ...(settings.contact.whatsapp
+      ? [{ key: "whatsapp", label: "WhatsApp", icon: FaWhatsapp, href: whatsappUrl(settings.contact.whatsapp) }]
+      : []),
+  ];
 
   return (
     <footer className="grain bg-ink text-ivory relative overflow-hidden">
@@ -50,13 +64,13 @@ function Footer() {
         <div className="grid grid-cols-1 gap-16 lg:grid-cols-12">
           <Reveal className="lg:col-span-5">
             <Link to="/" className="group inline-flex">
-              <Logo onDark />
+              <StoreLogo onDark />
             </Link>
             <p className="font-display text-ivory/70 mt-8 max-w-sm text-2xl leading-snug italic">
               {t("footer.tagline")}
             </p>
             <div className="mt-8 flex gap-3">
-              {SOCIAL.map(({ label, icon: Icon, href }) => (
+              {socials.map(({ label, icon: Icon, href }) => (
                 <a
                   key={label}
                   href={href}
@@ -97,7 +111,7 @@ function Footer() {
 
         <div className="border-ivory/10 mt-20 flex flex-col items-center justify-between gap-6 border-t py-8 md:flex-row">
           <p className="text-ivory/50 text-sm">
-            {t("footer.rights", { year: new Date().getFullYear(), name: t("common.appName") })}
+            {t("footer.rights", { year: new Date().getFullYear(), name: storeName(settings, i18n.language) })}
           </p>
           <button
             type="button"
@@ -114,8 +128,9 @@ function Footer() {
 
       {/* Giant outlined wordmark */}
       <div aria-hidden="true" className="pointer-events-none -mb-[0.22em] select-none" dir="ltr">
-        <p className="font-latin text-outline text-center text-[19vw] leading-none font-semibold tracking-tight uppercase">
-          B·Customer
+        <p className="font-latin text-outline truncate text-center text-[clamp(3rem,15vw,19vw)] leading-none font-semibold tracking-tight uppercase">
+          {/* Store name from Store → Settings (Latin name: the outline font has no Arabic). */}
+          {settings.name.en || "B·Customer"}
         </p>
       </div>
     </footer>

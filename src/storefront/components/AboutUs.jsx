@@ -1,14 +1,15 @@
 "use client";
 
 import { useRef } from "react";
-import Image from "next/image";
+import ProductImage from "@/storefront/ui/ProductImage";
 import { motion as Motion, useScroll, useTransform } from "motion/react";
-import { useTranslation } from "react-i18next";
+import { useSectionT } from "@/storefront/providers/SectionContent";
+import { ABOUT_IMAGE } from "@/storefront/lib/landing";
 import { features } from "../data/features";
 import { EASE_LUXE, Reveal, SectionHeading } from "./experience/Reveal";
 
 function AboutUs() {
-  const { t } = useTranslation();
+  const t = useSectionT();
   const imageRef = useRef(null);
   const { scrollYProgress } = useScroll({ target: imageRef, offset: ["start end", "end start"] });
   const imageY = useTransform(scrollYProgress, [0, 1], ["-12%", "12%"]);
@@ -26,8 +27,8 @@ function AboutUs() {
               className="bg-surface relative aspect-[4/5] h-full min-h-96 overflow-hidden rounded-t-[50%_35%] rounded-b-[2rem]"
             >
               <Motion.div style={{ y: imageY }} className="absolute -inset-y-[14%] inset-x-0">
-                <Image
-                  src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=2071&auto=format&fit=crop"
+                <ProductImage
+                  src={t("image.about", ABOUT_IMAGE)}
                   alt={t("home.aboutImageAlt")}
                   fill
                   sizes="(max-width: 1024px) 100vw, 40vw"

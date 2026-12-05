@@ -2,6 +2,7 @@
 
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
+import { NewOrdersListener } from "@/features/orders/live/NewOrdersListener";
 
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
@@ -13,6 +14,7 @@ export default function DashboardLayout({
 }>) {
   return (
     <SidebarProvider>
+      <NewOrdersListener />
       <Sidebar />
       <SidebarInset
         className={cn(

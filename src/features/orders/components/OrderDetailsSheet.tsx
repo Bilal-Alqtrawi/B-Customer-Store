@@ -19,6 +19,8 @@ import { useUpdateOrderNotes } from ".";
 import { orderCustomer, orderLabel } from "./order-customer";
 import { orderStatusColor, paymentStatusColor } from "./order-status.config";
 import { isTestPayment } from "@/services/api/settings";
+import { OrderQuickActions } from "./OrderQuickActions";
+import { TransferReceiptPanel } from "./TransferReceiptPanel";
 
 interface OrderDetailsSheetProps {
   order: Order | null;
@@ -106,6 +108,8 @@ export function OrderDetailsSheet({
               )}
             </div>
 
+            <OrderQuickActions order={order} locale={locale} t={t} />
+
             <Section icon={User} title={t("orders.customerData")}>
               <p className="font-medium">{customer.name ?? t("dashboard.unknownCustomer")}</p>
               {customer.email && <p className="text-muted-foreground text-xs">{customer.email}</p>}
@@ -114,6 +118,12 @@ export function OrderDetailsSheet({
 
             <Section icon={MapPin} title={t("orders.shippingAddressDetails")}>
               <div className="text-muted-foreground space-y-0.5 text-xs">
+                {order.delivery_zone_name && (
+                  <p className="text-foreground font-semibold">
+                    {t("orders.deliveryZone")}:{" "}
+                    {(locale === "ar" ? order.delivery_zone_name.ar : order.delivery_zone_name.en) ?? order.delivery_zone_name.en}
+                  </p>
+                )}
                 {address.address && <p>{String(address.address)}</p>}
                 <p>
                   {[address.city, address.zip_code, address.country].filter(Boolean).join(", ") || "—"}
@@ -145,6 +155,11 @@ export function OrderDetailsSheet({
                         <p className="truncate text-xs font-medium">
                           {item.product?.name ?? t("orders.unknownProduct")}
                         </p>
+                        {item.variant_label && (
+                          <p className="text-foreground/80 text-xs font-semibold">
+                            {(locale === "ar" ? item.variant_label.ar : item.variant_label.en) ?? item.variant_label.en}
+                          </p>
+                        )}
                         <p className="text-muted-foreground text-xs tabular-nums">
                           {item.quantity} × {currency.format(item.unit_price)}
                         </p>
@@ -160,7 +175,7 @@ export function OrderDetailsSheet({
                 {[
                   [t("orders.subtotal"), subtotal],
                   [t("orders.shipping"), order.shipping_amount],
-                  [t("orders.tax"), order.tax_amount],
+                  ...(order.tax_amount ? [[t("orders.tax"), order.tax_amount] as const] : []),
                   ...(order.discount_amount ? [[t("orders.discount"), -order.discount_amount] as const] : []),
                 ].map(([label, value]) => (
                   <div key={String(label)} className="flex justify-between">
@@ -181,6 +196,7 @@ export function OrderDetailsSheet({
                   <p>{t(`orders.paymentMethods.${payment.method}`)}{maskedCard ? ` · ${maskedCard}` : ""}</p>
                   {payment.transaction_id && <p className="font-mono">{payment.transaction_id}</p>}
                 </div>
+                {payment.method === "bank_transfer" && <TransferReceiptPanel payment={payment} t={t} />}
               </Section>
             )}
 

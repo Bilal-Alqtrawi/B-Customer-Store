@@ -3,12 +3,9 @@ import { useTranslation } from "react-i18next";
 import { Link } from "@/storefront/lib/router";
 import Button from "../../ui/Button";
 import { TruckIcon } from "@heroicons/react/24/outline";
-import { formatPrice } from "@/storefront/lib/utils";
-import {
-  FREE_SHIPPING_THRESHOLD,
-  STANDARD_SHIPPING_COST,
-  TAX_RATE,
-} from "@/storefront/lib/constants";
+import { calculateCartSummary, formatPrice } from "@/storefront/lib/utils";
+import { getPricing } from "@/storefront/lib/pricing";
+import { useDeliveryZones } from "@/storefront/providers/StoreSettingsProvider";
 
 const PaymentIcons = () => (
   <div className="flex items-center justify-center gap-2">
@@ -39,14 +36,17 @@ const PaymentIcons = () => (
   </div>
 );
 
-/** Cart totals: same rules as checkout (`lib/constants.ts`, `place_guest_order`). */
+/** Cart totals: same rules as checkout (Store settings, `place_guest_order`). */
 function OrderSummary({ subtotal }) {
   const { t, i18n } = useTranslation();
 
-  const shippingCost = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_COST;
-  const tax = subtotal * TAX_RATE;
-  const total = subtotal + tax + shippingCost;
-  const toFreeShipping = FREE_SHIPPING_THRESHOLD - subtotal;
+  const { taxRate, freeShippingThreshold } = getPricing();
+  const { shipping: shippingCost, tax, total } = calculateCartSummary(subtotal);
+  // With delivery zones the fee depends on the area picked at checkout.
+  const zones = useDeliveryZones();
+  const byArea = zones.length > 1 && shippingCost > 0;
+  const minZoneFee = zones.length ? Math.min(...zones.map((z) => z.fee)) : 0;
+  const toFreeShipping = freeShippingThreshold === null ? 0 : freeShippingThreshold - subtotal;
 
   const getDeliveryDate = () => {
     const date = new Date();
@@ -78,20 +78,27 @@ function OrderSummary({ subtotal }) {
           </span>
         </div>
 
-        <div className="flex justify-between text-gray-600">
-          <span>{t("orderSummary.tax", { percent: TAX_RATE * 100 })}</span>
-          <span className="font-medium text-gray-800">{formatPrice(tax)}</span>
-        </div>
+        {/* Most Palestinian shops include tax in the price: no row when the rate is 0. */}
+        {taxRate > 0 && (
+          <div className="flex justify-between text-gray-600">
+            <span>{t("orderSummary.tax", { percent: Math.round(taxRate * 10000) / 100 })}</span>
+            <span className="font-medium text-gray-800">{formatPrice(tax)}</span>
+          </div>
+        )}
 
         <div className="flex justify-between text-gray-600">
           <span>{t("orderSummary.shipping")}</span>
-          {shippingCost === 0 ? (
+          {byArea ? (
+            <span className="text-end text-sm font-medium text-gray-800">
+              {t("orderSummary.byArea", { amount: formatPrice(minZoneFee) })}
+            </span>
+          ) : shippingCost === 0 ? (
             <span className="flex items-center gap-1 font-medium text-green-600">
               <TruckIcon className="h-5 w-5" /> {t("orderSummary.free")}
             </span>
           ) : (
             <span className="font-medium text-gray-800">
-              {formatPrice(shippingCost)}
+              {formatPrice(zones.length === 1 ? zones[0].fee : shippingCost)}
             </span>
           )}
         </div>
@@ -100,7 +107,11 @@ function OrderSummary({ subtotal }) {
 
         <div className="flex justify-between text-lg font-bold text-gray-900">
           <span>{t("orderSummary.total")}</span>
-          <span>{formatPrice(total)}</span>
+          <span>
+            {formatPrice(
+              byArea ? total - shippingCost : zones.length === 1 && shippingCost > 0 ? total - shippingCost + zones[0].fee : total,
+            )}
+          </span>
         </div>
       </div>
 

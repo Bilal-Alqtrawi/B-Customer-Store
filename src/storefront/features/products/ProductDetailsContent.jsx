@@ -5,7 +5,7 @@ import { StarIcon } from "@heroicons/react/24/solid";
 import { useTranslation } from "react-i18next";
 import ProductImage from "@/storefront/ui/ProductImage";
 import { Link } from "@/storefront/lib/router";
-import { formatPrice, productCategoryLabel, productName, productSummary } from "@/storefront/lib/utils";
+import { cardPrice, productCategoryLabel, productName, productSummary } from "@/storefront/lib/utils";
 import CartQuantityControl from "../cart/CartQuantityControl";
 
 const LOW_STOCK = 5;
@@ -64,7 +64,7 @@ export default function ProductDetailsContent({ product, onCloseModal = undefine
           </div>
         )}
 
-        <p className="text-foreground mt-4 text-3xl font-bold">{formatPrice(product.price)}</p>
+        <p className="text-foreground mt-4 text-3xl font-bold">{cardPrice(product, (price) => t("products.fromPrice", { price }))}</p>
 
         {!outOfStock && (
           <p className={lowStock ? "mt-1 text-sm font-semibold text-red-700" : "mt-1 text-sm font-semibold text-emerald-700"}>

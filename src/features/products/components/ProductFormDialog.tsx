@@ -22,9 +22,11 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { categoryTitle } from "@/lib/category-title";
 import { cn } from "@/lib/utils";
-import type { GalleryImage, ProductInput } from "@/services/api/products";
+import type { GalleryImage, ProductInput, VariantsInput } from "@/services/api/products";
 import type { Category, Product } from "@/types/commerce";
 import { ProductGalleryField, revokePreviews } from "./ProductGalleryField";
+import { ProductVariantsField, draftFromProduct, draftToInput, type VariantsDraft } from "./ProductVariantsField";
+import { toast } from "sonner";
 
 const LIMITS = { title: 120, short: 500, long: 5000 } as const;
 
@@ -91,7 +93,7 @@ interface ProductFormDialogProps {
   product: Product | null;
   categories: Category[];
   isPending: boolean;
-  onSubmit: (input: ProductInput, gallery: GalleryImage[]) => void;
+  onSubmit: (input: ProductInput, gallery: GalleryImage[], variants: VariantsInput | null) => void;
 }
 
 export function ProductFormDialog({
@@ -115,9 +117,13 @@ export function ProductFormDialog({
   const session = open ? (product?.id ?? "new") : null;
   const [gallerySession, setGallerySession] = useState<string | null>(null);
   const [gallery, setGallery] = useState<GalleryImage[]>([]);
+  const [variants, setVariants] = useState<VariantsDraft>(() => draftFromProduct(null));
   if (session !== gallerySession) {
     setGallerySession(session);
-    if (session) setGallery(toGallery(product?.image_urls));
+    if (session) {
+      setGallery(toGallery(product?.image_urls));
+      setVariants(draftFromProduct(product));
+    }
   }
 
   // Free unsaved previews when a session ends (close, switch product, unmount).
@@ -152,8 +158,16 @@ export function ProductFormDialog({
   const isActive = useWatch({ control, name: "is_active" });
   const isFeatured = useWatch({ control, name: "is_featured" });
 
+  const priceText = useWatch({ control, name: "price" });
+  const hasOptions = variants.options.length > 0;
+
   const submit = form.handleSubmit((v) => {
     const orNull = (s: string) => s || null;
+    const parsedVariants = draftToInput(variants);
+    if (!parsedVariants.ok) {
+      toast.error(t(`products.variants.errors.${parsedVariants.error}`));
+      return;
+    }
     onSubmit(
       {
         name: v.name,
@@ -170,6 +184,7 @@ export function ProductFormDialog({
         is_featured: v.is_featured,
       },
       gallery,
+      parsedVariants.value,
     );
   });
 
@@ -251,7 +266,17 @@ export function ProductFormDialog({
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="p-stock">{t("products.stock")}</Label>
-                  <Input id="p-stock" dir="ltr" inputMode="numeric" autoComplete="off" {...register("stock")} />
+                  <Input
+                    id="p-stock"
+                    dir="ltr"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    readOnly={hasOptions}
+                    className={hasOptions ? "bg-muted/50" : undefined}
+                    title={hasOptions ? t("products.variants.stockFromVariants") : undefined}
+                    {...register("stock")}
+                  />
+                  {hasOptions && <p className="text-muted-foreground text-xs">{t("products.variants.stockFromVariants")}</p>}
                   {fieldError(errors.stock?.message)}
                 </div>
                 <div className="space-y-1.5">
@@ -275,6 +300,16 @@ export function ProductFormDialog({
                   {fieldError(errors.sku?.message)}
                 </div>
               </div>
+            </Section>
+
+            <Section title={t("products.variants.title")}>
+              <ProductVariantsField
+                value={variants}
+                onChange={setVariants}
+                basePrice={String(priceText ?? "")}
+                imageCount={gallery.length}
+                disabled={isPending}
+              />
             </Section>
 
             <Section title={t("products.sectionVisibility")}>

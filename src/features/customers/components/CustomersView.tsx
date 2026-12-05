@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useCustomers } from ".";
 import CustomersTable from "./CustomersTable";
 import { CustomerDetailsSheet } from "./CustomerDetailsSheet";
+import { useStoreCurrency } from "@/features/store/use-site-settings";
 
 export function CustomersView() {
   const t = useTranslations();
@@ -21,7 +22,8 @@ export function CustomersView() {
   const [selectedEmail, setSelectedEmail] = useState<string | null>(null);
 
   const dateFormat = useMemo(() => new Intl.DateTimeFormat(locale, { dateStyle: "medium" }), [locale]);
-  const money = useMemo(() => new Intl.NumberFormat(locale, { style: "currency", currency: "USD" }), [locale]);
+  const storeCurrency = useStoreCurrency();
+  const money = useMemo(() => new Intl.NumberFormat(locale, { style: "currency", currency: storeCurrency }), [locale, storeCurrency]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();

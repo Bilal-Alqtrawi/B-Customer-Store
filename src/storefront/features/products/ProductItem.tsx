@@ -8,7 +8,7 @@ import { Link } from "@/storefront/lib/router";
 import { useWishlist } from "@/storefront/hooks/useWishlist";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import { formatPrice, productCategoryLabel, productName, productSummary } from "@/storefront/lib/utils";
+import { cardPrice, productCategoryLabel, productName, productSummary } from "@/storefront/lib/utils";
 import CartQuantityControl from "../cart/CartQuantityControl";
 import type { ProductView } from "@/storefront/types/commerce";
 
@@ -120,7 +120,7 @@ function ProductItem({ product }: Readonly<ProductItemProps>) {
           <div className="mt-auto pt-4">
             <div className="mb-3 flex items-end justify-between gap-2">
               <span className="text-foreground text-xl font-bold tracking-wide">
-                {formatPrice(product.price)}
+                {cardPrice(product, (price) => t("products.fromPrice", { price }))}
               </span>
               {product.stock > 0 && (
                 <span

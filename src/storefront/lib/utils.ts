@@ -1,12 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import {
-  CURRENCY,
-  CURRENCY_LOCALE,
-  FREE_SHIPPING_THRESHOLD,
-  STANDARD_SHIPPING_COST,
-  TAX_RATE,
-} from "./constants";
+import { getPricing } from "./pricing";
+import { normalizeOptions, normalizeVariants } from "./variants";
 import type { CartSummary, Product, ProductView } from "@/storefront/types/commerce";
 
 export function cn(...inputs: ClassValue[]): string {
@@ -22,10 +17,11 @@ export function slugify(value: string): string {
     .replace(/-+/g, "-");
 }
 
+/** Currency comes from Store settings in the dashboard (`lib/pricing.ts`). */
 export function formatPrice(
   amount: number,
-  locale = CURRENCY_LOCALE,
-  currency = CURRENCY,
+  locale = "en-US",
+  currency = getPricing().currency,
 ): string {
   return new Intl.NumberFormat(locale, {
     style: "currency",
@@ -33,13 +29,19 @@ export function formatPrice(
   }).format(amount);
 }
 
-export function calculateShipping(subtotal: number): number {
-  return subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_COST;
+/**
+ * Same rule as `place_guest_order` (migration 013): free from the threshold, else the
+ * chosen delivery zone's fee, else the flat fee from Store settings.
+ */
+export function calculateShipping(subtotal: number, zoneFee?: number | null): number {
+  const { freeShippingThreshold, shippingFee } = getPricing();
+  if (freeShippingThreshold !== null && subtotal >= freeShippingThreshold) return 0;
+  return zoneFee ?? shippingFee;
 }
 
-export function calculateCartSummary(subtotal: number): CartSummary {
-  const tax = subtotal * TAX_RATE;
-  const shipping = calculateShipping(subtotal);
+export function calculateCartSummary(subtotal: number, zoneFee?: number | null): CartSummary {
+  const tax = Math.round(subtotal * getPricing().taxRate * 100) / 100;
+  const shipping = calculateShipping(subtotal, zoneFee);
   return {
     itemCount: 0,
     subtotal,
@@ -75,7 +77,25 @@ export function toProductView(product: Product): ProductView {
     categoryNameAr: product.categories?.title_ar || undefined,
     categorySlug: product.categories?.slug,
     isFeatured: product.is_featured,
+    ...variantFields(product),
   };
+}
+
+/** Card price: "₪50" or "from ₪50" when sizes/colours have different prices. */
+export function cardPrice(
+  product: { price: number; variants?: { price: number | null; isActive: boolean }[] },
+  fromLabel: (price: string) => string,
+): string {
+  const prices = (product.variants ?? []).filter((v) => v.isActive).map((v) => v.price ?? product.price);
+  if (!prices.length) return formatPrice(product.price);
+  const min = Math.min(...prices);
+  return Math.max(...prices) > min ? fromLabel(formatPrice(min)) : formatPrice(min);
+}
+
+function variantFields(product: Product) {
+  const options = normalizeOptions(product.options);
+  const variants = normalizeVariants(product.product_variants).filter((v) => v.isActive);
+  return { options, variants, hasVariants: options.length > 0 && variants.length > 0 };
 }
 
 export function generateTransactionId(): string {

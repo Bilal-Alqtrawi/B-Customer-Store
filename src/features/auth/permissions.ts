@@ -7,6 +7,7 @@ export const RESOURCES = [
   "customers",
   "notifications",
   "settings",
+  "store",
   "profile",
   "appointments",
   "ehr",
@@ -44,6 +45,8 @@ export const ROLE_PERMISSIONS: Record<Role, Set<Permission>> = {
     "profile:view",
     "profile:update",
     "settings:view",
+    "store:view",
+    "store:update",
   ]),
   viewer: new Set<Permission>([
     "dashboard:view",

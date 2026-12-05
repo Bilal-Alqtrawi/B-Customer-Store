@@ -1,15 +1,14 @@
 import { Link } from "@/storefront/lib/router";
 import ProductImage from "@/storefront/ui/ProductImage";
-import { ShoppingCartIcon } from "@heroicons/react/24/outline";
-import Button from "../../ui/Button";
+import CartQuantityControl from "../cart/CartQuantityControl";
 import { useTranslation } from "react-i18next";
-import { formatPrice, productCategoryLabel, productName, productSummary } from "@/storefront/lib/utils";
+import { cardPrice, productCategoryLabel, productName, productSummary } from "@/storefront/lib/utils";
 
 function HorizontalProductCard({ product }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const name = productName(product, i18n.language);
   return (
-    <div className="group flex h-full w-full items-center gap-4 rounded-xl bg-white p-4 shadow-md transition-all duration-300 hover:shadow-xl">
+    <div className="group border-line/70 bg-popover flex h-full w-full items-center gap-4 rounded-[1.5rem] border p-4 shadow-[0_18px_40px_-28px_rgba(23,19,14,0.45)] transition-all duration-300 hover:shadow-[0_24px_50px_-24px_rgba(23,19,14,0.5)]">
       {/* الصورة */}
       <Link to={`/products/${product.id}`} className="w-1/3 flex-shrink-0">
         <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-gray-100">
@@ -36,13 +35,12 @@ function HorizontalProductCard({ product }) {
         <p className="mb-4 line-clamp-2 text-sm text-gray-600">
           {productSummary(product, i18n.language)}
         </p>
-        <div className="mt-auto flex items-center justify-between">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
           <span className="text-xl font-extrabold text-foreground">
-            {formatPrice(product.price)}
+            {cardPrice(product, (price) => t("products.fromPrice", { price }))}
           </span>
-          <Button as="Link" to={`/products/${product.id}`} size="md" aria-label={name}>
-            <ShoppingCartIcon className="h-5 w-5" />
-          </Button>
+          {/* Real add-to-cart (or "Choose options" for sizes/colours), not a link that looks like one. */}
+          <CartQuantityControl product={product} size="sm" compact className="w-36" />
         </div>
       </div>
     </div>

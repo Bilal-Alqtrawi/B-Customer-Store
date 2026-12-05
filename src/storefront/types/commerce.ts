@@ -1,3 +1,4 @@
+import type { ProductOption, Variant, VariantRow } from "@/storefront/lib/variants";
 export type UserRole = "customer" | "admin" | "staff";
 
 export type OrderStatus =
@@ -11,7 +12,7 @@ export type OrderStatus =
 
 export type PaymentStatus = "pending" | "paid" | "failed" | "refunded";
 
-export type PaymentMethod = "credit_card" | "paypal" | "cash_on_delivery";
+export type PaymentMethod = "credit_card" | "paypal" | "cash_on_delivery" | "bank_transfer";
 
 export interface User {
   id: string;
@@ -67,6 +68,9 @@ export interface Product {
   created_at: string;
   updated_at: string;
   categories?: Pick<Category, "id" | "name" | "slug" | "title_en" | "title_ar"> | null;
+  /** Migration 013: the merchant's options (sizes, colours...) and their combinations. */
+  options?: unknown;
+  product_variants?: VariantRow[] | null;
 }
 
 /** Normalized product shape for UI components */
@@ -96,12 +100,21 @@ export interface ProductView {
   categoryNameAr?: string;
   categorySlug?: string;
   isFeatured: boolean;
+  /** Empty for products without sizes/colours. */
+  options: ProductOption[];
+  variants: Variant[];
+  /** True when the customer must pick options before adding to the cart. */
+  hasVariants: boolean;
 }
 
 export interface CartItem {
+  /** Line id: product id, or "productId:variantId" for a variant. */
   id: string;
   cart_id: string;
   product_id: string;
+  variant_id?: string | null;
+  /** Chosen value ids; label = variantLabel(product.options, variant_values, lang). */
+  variant_values?: string[] | null;
   quantity: number;
   unit_price: number;
   subtotal: number;
@@ -123,6 +136,9 @@ export interface OrderItem {
   id: string;
   order_id: string;
   product_id: string;
+  variant_id?: string | null;
+  /** Snapshot at order time: { en: "M / Black", ar: "M / أسود" }. */
+  variant_label?: { en?: string; ar?: string } | null;
   quantity: number;
   unit_price: number;
   subtotal: number;
@@ -139,6 +155,9 @@ export interface Order {
   discount_amount: number;
   currency: string;
   shipping_address: ShippingAddress;
+  /** Snapshot of the delivery zone at order time (migration 013). */
+  delivery_zone_name?: { en?: string; ar?: string } | null;
+  delivery_zone_id?: string | null;
   billing_address?: ShippingAddress;
   notes?: string | null;
   admin_notes?: string | null;

@@ -17,6 +17,8 @@ const MAIN_SIZES = "(max-width: 1024px) 100vw, 50vw";
 interface Props {
   images: string[];
   productName?: string;
+  /** Jump to this image when it changes (e.g. the picked colour's photo). */
+  focusIndex?: number | null;
 }
 
 /**
@@ -24,12 +26,17 @@ interface Props {
  * zoom on hover, click to open the lightbox. Phones: native swipe carousel
  * with dots. Lightbox: arrows, Escape, swipe, thumbnail strip.
  */
-export default function ProductImageGallery({ images, productName = "" }: Readonly<Props>) {
+export default function ProductImageGallery({ images, productName = "", focusIndex = null }: Readonly<Props>) {
   const { t } = useTranslation();
   const list = images.length ? images.slice(0, 4) : ["https://placehold.co/600x600"];
   const many = list.length > 1;
 
   const [active, setActive] = useState(0);
+  const [lastFocus, setLastFocus] = useState<number | null>(null);
+  if (focusIndex !== lastFocus) {
+    setLastFocus(focusIndex);
+    if (focusIndex !== null && focusIndex >= 0 && focusIndex < list.length) setActive(focusIndex);
+  }
   const [lightbox, setLightbox] = useState(false);
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);

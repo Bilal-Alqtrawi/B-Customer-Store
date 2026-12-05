@@ -2,6 +2,31 @@ import { supabase } from "@/lib/supabase";
 import type { Product } from "@/types/commerce";
 import { handleSupabaseError } from "@/lib/api";
 import { removeImages, uploadImage } from "./storage";
+import { attachVariants } from "@/storefront/lib/attach-variants";
+import type { ProductOption } from "@/storefront/lib/variants";
+
+/** What the variants editor saves: options + one row per combination. */
+export interface VariantsInput {
+  options: ProductOption[];
+  variants: {
+    option_values: string[];
+    price: number | null;
+    stock: number;
+    sku: string | null;
+    is_active: boolean;
+    image_index: number | null;
+  }[];
+}
+
+/** One transaction in the DB (admin_save_product_variants, migration 013). */
+async function saveVariants(productId: string, v: VariantsInput) {
+  const { error } = await supabase.rpc("admin_save_product_variants", {
+    p_product_id: productId,
+    p_options: v.options,
+    p_variants: v.variants,
+  });
+  if (error) handleSupabaseError(error, "Failed to save sizes/colours");
+}
 
 /** Must match the check in supabase/migrations/009_product_i18n_gallery.sql. */
 export const PRODUCT_MAX_IMAGES = 4;
@@ -56,7 +81,8 @@ export async function getProducts(): Promise<Product[]> {
     .order("created_at", { ascending: false });
 
   if (error) handleSupabaseError(error, "Failed to fetch products");
-  return (data ?? []).map(toProduct);
+  const rows = await attachVariants(supabase, (data ?? []) as { id: string }[], { includeInactive: true });
+  return rows.map(toProduct);
 }
 
 /** One gallery slot in the admin form: an image already saved, or a new file to upload. */
@@ -84,7 +110,11 @@ async function resolveGallery(gallery: GalleryImage[]) {
   };
 }
 
-export async function createProduct(input: ProductInput, gallery: GalleryImage[]): Promise<Product> {
+export async function createProduct(
+  input: ProductInput,
+  gallery: GalleryImage[],
+  variants?: VariantsInput | null,
+): Promise<Product> {
   const { urls, uploaded } = await resolveGallery(gallery);
 
   const { data, error } = await supabase
@@ -97,6 +127,7 @@ export async function createProduct(input: ProductInput, gallery: GalleryImage[]
     await removeImages("products", uploaded);
     handleSupabaseError(error, "Failed to create product");
   }
+  if (variants?.options.length) await saveVariants(data.id, variants);
   return toProduct(data);
 }
 
@@ -109,6 +140,7 @@ export async function updateProduct(
   product: Product,
   input: ProductInput,
   gallery: GalleryImage[],
+  variants?: VariantsInput | null,
 ): Promise<Product> {
   const { urls, uploaded } = await resolveGallery(gallery);
 
@@ -123,6 +155,9 @@ export async function updateProduct(
     await removeImages("products", uploaded);
     handleSupabaseError(error, "Failed to update product");
   }
+
+  // `null` = untouched. An empty option list removes every size/colour.
+  if (variants) await saveVariants(product.id, variants);
 
   const dropped = (product.image_urls ?? []).filter((u) => !urls.includes(u));
   if (dropped.length) await removeImages("products", dropped);

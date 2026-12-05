@@ -4,10 +4,12 @@ import { MinusIcon, PlusIcon, ShoppingCartIcon, TrashIcon } from "@heroicons/rea
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { cn, productName } from "@/storefront/lib/utils";
+import { Link } from "@/storefront/lib/router";
 import { useAddItem } from "./useAddItem";
 import { useCart } from "./useCart";
 import { useRemoveItem } from "./useRemoveItem";
 import { useUpdateQuantity } from "./useUpdateQunatity";
+import { useCartAddedFeedback } from "./useCartAddedFeedback";
 
 /** Same limit as `MAX_QTY` in `server/cart-cookie.ts` (server-only, so not imported). */
 const MAX_QTY = 99;
@@ -15,7 +17,16 @@ const MAX_QTY = 99;
 type Mutate = (vars: unknown, opts?: { onSuccess?: () => void }) => void;
 
 interface CartQuantityControlProps {
-  product: { id: string; stock: number; name?: string; nameAr?: string | null };
+  product: {
+    id: string;
+    stock: number;
+    name?: string;
+    nameAr?: string | null;
+    hasVariants?: boolean;
+    variants?: { id: string; stock: number }[];
+  };
+  /** The chosen size/colour combination (products with options). */
+  variantId?: string | null;
   /** dark = ink pill (cards, modal), light = ivory pill (on dark surfaces). */
   tone?: "dark" | "gold";
   size?: "sm" | "md" | "lg";
@@ -39,6 +50,7 @@ export default function CartQuantityControl({
   tone = "dark",
   size = "md",
   compact = false,
+  variantId = null,
   className,
 }: Readonly<CartQuantityControlProps>) {
   const { t, i18n } = useTranslation();
@@ -46,13 +58,16 @@ export default function CartQuantityControl({
   const { addProductInCart, isPending: isAdding } = useAddItem();
   const { updateItemQuantity, isUpdating } = useUpdateQuantity();
   const { removeItem, isPending: isRemoving } = useRemoveItem();
+  const cartAdded = useCartAddedFeedback();
 
-  const line = cartItems.find((item: { product_id: string }) => item.product_id === product.id) as
+  const key = variantId ? `${product.id}:${variantId}` : product.id;
+  const line = cartItems.find((item: { id: string }) => item.id === key) as
     | { id: string; quantity: number }
     | undefined;
   const busy = isAdding || isUpdating || isRemoving;
-  const outOfStock = product.stock <= 0;
-  const max = Math.min(product.stock, MAX_QTY);
+  const stock = variantId ? (product.variants?.find((v) => v.id === variantId)?.stock ?? 0) : product.stock;
+  const outOfStock = stock <= 0;
+  const max = Math.min(stock, MAX_QTY);
   const s = SIZES[size];
 
   const stop = (e: React.MouseEvent) => {
@@ -60,6 +75,24 @@ export default function CartQuantityControl({
     e.stopPropagation();
     e.preventDefault();
   };
+
+  // Sizes/colours are picked on the product page (cards and quick view link there).
+  if (product.hasVariants && !variantId && !outOfStock) {
+    return (
+      <Link
+        to={`/products/${product.id}`}
+        onClick={(e: React.MouseEvent) => e.stopPropagation()}
+        className={cn(
+          "ease-luxe flex items-center justify-center gap-2 rounded-full px-5 font-bold tracking-[0.12em] uppercase transition-all rtl:tracking-normal duration-500",
+          tone === "dark" ? "bg-ink text-ivory hover:bg-gold hover:text-ink" : "bg-gold text-ink hover:bg-ivory",
+          s.box,
+          className,
+        )}
+      >
+        {t("products.chooseOptions")}
+      </Link>
+    );
+  }
 
   if (outOfStock && !line) {
     return (
@@ -83,8 +116,8 @@ export default function CartQuantityControl({
         onClick={(e) => {
           stop(e);
           (addProductInCart as Mutate)(
-            { productId: product.id, quantity: 1 },
-            { onSuccess: () => toast.success(t("cart.itemAddedToCart")) },
+            { productId: product.id, quantity: 1, variantId },
+            { onSuccess: () => cartAdded(productName(product, i18n.language)) },
           );
         }}
         className={cn(
@@ -113,6 +146,7 @@ export default function CartQuantityControl({
   return (
     <div
       role="group"
+      data-cursor="none"
       aria-label={t("cart.inCartLabel", { name: productName(product, i18n.language) })}
       onClick={stop}
       className={cn(
@@ -147,11 +181,10 @@ export default function CartQuantityControl({
         className={cn("text-foreground flex flex-1 flex-col items-center leading-none", busy && "animate-pulse")}
       >
         <span>{qty}</span>
-        {size !== "sm" && (
-          <span className="text-primary mt-0.5 text-[0.6rem] font-semibold tracking-[0.15em] uppercase rtl:tracking-normal">
-            {t("cart.inCart")}
-          </span>
-        )}
+        {/* Always say it is in the cart, also on small cards (it replaced the "Add" button). */}
+        <span className="text-primary mt-0.5 text-[0.55rem] font-semibold tracking-[0.15em] uppercase rtl:text-[0.65rem] rtl:tracking-normal">
+          {t("cart.inCart")}
+        </span>
       </span>
 
       <button

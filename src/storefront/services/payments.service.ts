@@ -45,7 +45,7 @@ export async function authorizePayment(
 ): Promise<Record<string, string>> {
   const { method, cardData } = input;
 
-  if (method === "cash_on_delivery") return {};
+  if (method === "cash_on_delivery" || method === "bank_transfer") return {};
   if (method === "paypal") {
     await wait(SIMULATION_DELAY_MS);
     return { gateway: "mock", mode: "test", wallet: "paypal_sandbox" };

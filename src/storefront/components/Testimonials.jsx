@@ -1,11 +1,11 @@
 import Image from "next/image";
 import { motion } from "motion/react";
-import { useTranslation } from "react-i18next";
-import { testimonials } from "../data/testimonials";
+import { useSectionT } from "@/storefront/providers/SectionContent";
+import { TESTIMONIAL_PEOPLE as testimonials } from "@/storefront/lib/landing";
 import { EASE_LUXE, SectionHeading } from "./experience/Reveal";
 
 function TestimonialCard({ testimonial, index }) {
-  const { t } = useTranslation();
+  const t = useSectionT();
   return (
     <motion.figure
       initial={{ opacity: 0, y: 60 }}
@@ -24,15 +24,15 @@ function TestimonialCard({ testimonial, index }) {
       </blockquote>
       <figcaption className="flex items-center gap-4">
         <Image
-          src={testimonial.image}
-          alt={testimonial.name}
+          src={t(`home.testimonials.${testimonial.key}.image`, testimonial.image)}
+          alt={t(`home.testimonials.${testimonial.key}.name`, testimonial.name)}
           width={52}
           height={52}
           unoptimized
           className="ring-gold/40 size-13 rounded-full object-cover grayscale ring-1 transition duration-700 group-hover:grayscale-0"
         />
         <div>
-          <div className="text-ivory font-semibold">{testimonial.name}</div>
+          <div className="text-ivory font-semibold">{t(`home.testimonials.${testimonial.key}.name`, testimonial.name)}</div>
           <div className="text-gold text-xs tracking-[0.2em] uppercase">
             {t(`home.testimonials.${testimonial.key}.title`)}
           </div>
@@ -43,7 +43,7 @@ function TestimonialCard({ testimonial, index }) {
 }
 
 function Testimonials() {
-  const { t } = useTranslation();
+  const t = useSectionT();
   return (
     <section className="grain bg-ink relative overflow-hidden py-28 sm:py-36">
       <div className="bg-gold/10 absolute -top-40 left-1/2 size-[40rem] -translate-x-1/2 rounded-full blur-[160px]" />

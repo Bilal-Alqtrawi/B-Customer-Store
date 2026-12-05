@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabase";
 
-/** Must match the bucket settings in supabase/migrations/004_admin_crud.sql. */
-export type ImageBucket = "products" | "categories";
+/** Must match the bucket settings in supabase/migrations/004_admin_crud.sql and 010. */
+export type ImageBucket = "products" | "categories" | "site"; // "site": migration 010
 export const IMAGE_MIME_TYPES = [
   "image/jpeg",
   "image/png",

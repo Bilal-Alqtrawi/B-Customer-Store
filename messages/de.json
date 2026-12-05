@@ -79,7 +79,13 @@
     "activityLogs": "Activiteitenlogboeken",
     "profile": "Profil",
     "notifications": "Benachrichtigungen",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "store": "Store",
+    "storeLanding": "Landing page",
+    "storePages": "Pages",
+    "storeSettings": "Store settings",
+    "storeSeo": "SEO",
+    "storeDelivery": "Delivery zones"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -189,6 +195,51 @@
       "full": "Gallery is full. Remove an image to add another.",
       "tooMany": "Only {max} images are allowed. {count} skipped.",
       "noImages": "No images yet. Products with a cover image sell better."
+    },
+    "variants": {
+      "title": "Sizes & colours",
+      "intro": "Optional. Add any options with your own values (sizes, colours, materials…). Each combination gets its own stock and, if you want, its own price.",
+      "nameEn": "Option name (English)",
+      "nameAr": "Option name (Arabic)",
+      "kind": "Type",
+      "kinds": {
+        "size": "Size",
+        "color": "Colour (swatch)",
+        "text": "Other"
+      },
+      "removeOption": "Remove option",
+      "valueEn": "Value (English) — commas add several",
+      "valueAr": "Value (Arabic)",
+      "swatch": "Colour",
+      "addValue": "Add",
+      "removeValue": "Remove value",
+      "noValues": "No values yet.",
+      "presets": "Quick add:",
+      "preset": {
+        "clothes": "XS–XXL",
+        "shoes": "36–45"
+      },
+      "addSize": "Size",
+      "addColor": "Colour",
+      "addOther": "Other option",
+      "combinations": "{count} combinations",
+      "totalStock": "total stock {count}",
+      "stock": "Stock",
+      "applyStock": "Set stock for all",
+      "variant": "Combination",
+      "price": "Price",
+      "sku": "SKU",
+      "image": "Image",
+      "active": "On",
+      "priceHint": "Empty price = the product price. Image = the gallery photo shown when this combination is picked.",
+      "stockFromVariants": "Stock = sum of the sizes/colours below.",
+      "errors": {
+        "optionName": "Every option needs a name.",
+        "optionValues": "Every option needs at least one value.",
+        "tooMany": "Too many combinations (max 200). Remove some values.",
+        "stock": "Stock must be a whole number, 0 or more.",
+        "price": "Prices must be 0 or more."
+      }
     }
   },
   "categories": {
@@ -244,7 +295,8 @@
       "card": "Kreditkarte",
       "paypal": "PayPal",
       "credit_card": "Kreditkarte",
-      "cash_on_delivery": "Nachnahme"
+      "cash_on_delivery": "Nachnahme",
+      "bank_transfer": "Bank / wallet transfer"
     },
     "shippingSection": "Versanddetails",
     "city": "Stadt",
@@ -330,6 +382,42 @@
       "shipped": "Die Bestellung wird als versendet markiert. Fügen Sie eine Sendungsnummer hinzu, falls vorhanden.",
       "cancelled": "Die Bestellung wird storniert und die Artikel gehen zurück ins Lager. Eine bezahlte Zahlung wird als erstattet markiert. Dies kann nicht rückgängig gemacht werden.",
       "refunded": "Die Zahlung wird als erstattet markiert. Der Bestand bleibt unverändert. Dies kann nicht rückgängig gemacht werden."
+    },
+    "live": {
+      "title": "New order {number}",
+      "view": "View",
+      "badge": "{count} new orders",
+      "sendWhatsapp": "Send to my WhatsApp",
+      "setWhatsapp": "Add WhatsApp number",
+      "noWhatsappHint": "Add your WhatsApp number in Store settings to send orders to yourself."
+    },
+    "slip": {
+      "title": "Delivery slip",
+      "print": "Print slip",
+      "back": "Back to orders",
+      "loading": "Loading order…",
+      "notFound": "Order not found.",
+      "recipient": "Recipient",
+      "zone": "City / zone",
+      "items": "Items",
+      "notes": "Note",
+      "collect": "Amount to collect",
+      "paid": "Paid, collect nothing",
+      "signature": "Received by",
+      "date": "Date"
+    },
+    "deliveryZone": "Delivery zone",
+    "transfer": {
+      "noReceipt": "No receipt uploaded yet. Ask the customer on WhatsApp.",
+      "reference": "Reference",
+      "loadFailed": "Could not open the receipt.",
+      "openPdf": "Open receipt (PDF)",
+      "receipt": "Transfer receipt",
+      "openFull": "Open full size",
+      "approve": "Approve payment",
+      "reject": "Reject",
+      "approved": "Payment approved.",
+      "rejected": "Payment rejected."
     }
   },
   "customers": {
@@ -566,5 +654,158 @@
     "invalidEmail": "Enter a valid email address.",
     "passwordTooShort": "Password must be at least 6 characters.",
     "staffOnly": "Only admin and staff accounts can open the dashboard."
+  },
+  "store": {
+    "eyebrow": "Store",
+    "english": "English",
+    "arabic": "Arabic",
+    "save": "Save changes",
+    "saved": "Saved. The store is updated.",
+    "saveFailed": "Could not save. Check that migration 010 is applied and you are an admin.",
+    "invalidField": "Please check the field: {field}",
+    "imageInvalid": "Use a JPG, PNG, WebP, GIF or AVIF image up to 4 MB.",
+    "uploadImage": "Upload image",
+    "replaceImage": "Replace",
+    "removeImage": "Remove",
+    "useDefault": "Use default",
+    "landing": {
+      "pageTitle": "Landing page",
+      "pageDescription": "Show, hide, reorder and edit the sections of the store home page.",
+      "intro": "Empty fields keep the default text (shown in grey). Use the arrows to change the order, then save.",
+      "viewStore": "View store",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "edit": "Edit",
+      "visible": "Visible",
+      "hidden": "Hidden",
+      "customized": "Customized",
+      "onePerLine": "one per line",
+      "sections": {
+        "hero": "Hero",
+        "marquee": "Ticker strip",
+        "features": "Promises",
+        "featured": "Featured products",
+        "flash_sale": "Sale banner",
+        "about": "About us",
+        "testimonials": "Testimonials",
+        "newsletter": "Newsletter"
+      },
+      "hints": {
+        "hero": "Big title, intro text, buttons and an optional image.",
+        "marquee": "Short phrases that scroll across the page.",
+        "features": "Three promises (shipping, payment, support).",
+        "featured": "Products marked as featured, with a heading.",
+        "flash_sale": "Dark banner linking to offers.",
+        "about": "Your story, an image and four highlights.",
+        "testimonials": "Three customer quotes with name and photo.",
+        "newsletter": "Email sign-up box."
+      }
+    },
+    "pages": {
+      "pageTitle": "Pages",
+      "pageDescription": "Edit the footer pages in English and Arabic.",
+      "help": "Until you publish, the store shows the built-in text below.",
+      "published": "Published",
+      "live": "Live",
+      "draft": "Draft",
+      "builtIn": "Built-in text",
+      "reset": "Back to built-in",
+      "open": "Open page",
+      "title": "Title",
+      "body": "Content",
+      "preview": "Preview",
+      "syntax": "First paragraph = introduction. Start a section with \"## Title\". Start a line with \"- \" for a bullet list.",
+      "publishedToast": "Page published.",
+      "draftToast": "Saved as draft (not shown in the store).",
+      "resetToast": "The store shows the built-in text again.",
+      "names": {
+        "contact": "Contact",
+        "faq": "FAQ",
+        "shipping": "Shipping",
+        "privacy": "Privacy",
+        "terms": "Terms",
+        "refunds": "Refunds"
+      }
+    },
+    "settings": {
+      "pageTitle": "Store settings",
+      "pageDescription": "Name, logo, contact details, social links, announcement bar and prices.",
+      "general": "Brand",
+      "generalDescription": "Shown in the navbar, footer and browser tab.",
+      "storeName": "Store name",
+      "logo": "Logo",
+      "pricing": "Prices",
+      "pricingDescription": "Used by the cart and, on the server, by every new order.",
+      "currency": "Currency",
+      "currencyHint": "3-letter code, e.g. USD, ILS, EUR.",
+      "taxPercent": "Tax (%)",
+      "shippingFee": "Shipping fee",
+      "freeShippingFrom": "Free shipping from",
+      "freeShippingHint": "Leave empty for no free shipping.",
+      "contact": "Contact",
+      "contactDescription": "Shown on the contact page and in the footer.",
+      "email": "Email",
+      "phone": "Phone",
+      "whatsapp": "WhatsApp number",
+      "whatsappHint": "International format, e.g. +970 59 123 4567.",
+      "address": "Address",
+      "socials": "Social links",
+      "socialsDescription": "Only filled links appear in the footer.",
+      "social": {
+        "instagram": "Instagram",
+        "facebook": "Facebook",
+        "tiktok": "TikTok",
+        "x": "X (Twitter)"
+      },
+      "announcement": "Announcement bar",
+      "announcementDescription": "A thin bar above the navbar, e.g. a sale or delivery notice.",
+      "announcementShow": "Show the bar",
+      "announcementText": "Text",
+      "announcementLink": "Link (optional)",
+      "announcementLinkHint": "A store path like /products or a full https:// link.",
+      "payments": "Payment methods",
+      "paymentsDescription": "What customers can choose at checkout. Checked again on the server.",
+      "pay": {
+        "cod": "Cash on delivery",
+        "codHint": "The courier collects the money.",
+        "transfer": "Bank / wallet transfer",
+        "transferHint": "Customer transfers, then uploads a receipt; you approve it in the order.",
+        "transferDetails": "Your account / wallet details",
+        "noneOn": "Turn on at least one method, or customers cannot order."
+      }
+    },
+    "seo": {
+      "pageTitle": "SEO",
+      "pageDescription": "How the store looks in Google and when a link is shared.",
+      "defaults": "Defaults",
+      "defaultsDescription": "Used for the home page and pages without their own text.",
+      "title": "Title",
+      "description": "Description",
+      "ogImage": "Share image (Open Graph)",
+      "ogImageHint": "1200 × 630 px works best on WhatsApp, Facebook and X.",
+      "preview": "Preview",
+      "previewDescription": "Roughly how a search result looks.",
+      "emptyTitle": "Default title",
+      "emptyDescription": "Default description from the store."
+    },
+    "delivery": {
+      "pageTitle": "Delivery zones",
+      "pageDescription": "Areas you deliver to and the fee for each one.",
+      "title": "Zones and fees",
+      "description": "The customer picks one at checkout; the fee is added on the server.",
+      "nameEn": "Name (English)",
+      "nameAr": "Name (Arabic)",
+      "fee": "Fee",
+      "active": "Active",
+      "hidden": "Hidden",
+      "remove": "Remove",
+      "add": "Add zone",
+      "empty": "No zones: the flat delivery fee from Store settings is used.",
+      "hint": "Free delivery from the threshold in Store settings still applies. Hidden zones are not offered at checkout.",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "nameRequired": "Every zone needs a name.",
+      "feeInvalid": "Fees must be 0 or more."
+    }
   }
 }

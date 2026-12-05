@@ -1,6 +1,7 @@
 import { supabase } from "@/storefront/lib/supabase";
 import { handleSupabaseError } from "@/storefront/lib/errors";
 import { toProductView } from "@/storefront/lib/utils";
+import { attachVariants } from "@/storefront/lib/attach-variants";
 import type {
   Category,
   Product,
@@ -70,7 +71,7 @@ export async function getProducts(
   const { data, error } = await query;
   if (error) handleSupabaseError(error, "Failed to fetch products");
 
-  return (data as unknown as Product[]).map(toProductView);
+  return (await attachVariants(supabase, data as unknown as Product[])).map(toProductView);
 }
 
 export async function getProductById(id: string): Promise<ProductView> {
@@ -82,7 +83,7 @@ export async function getProductById(id: string): Promise<ProductView> {
     .single();
 
   if (error) handleSupabaseError(error, "Product not found");
-  return toProductView(data as Product);
+  return toProductView((await attachVariants(supabase, [data as Product]))[0]);
 }
 
 export async function getProductBySlug(slug: string): Promise<ProductView> {
@@ -94,7 +95,7 @@ export async function getProductBySlug(slug: string): Promise<ProductView> {
     .single();
 
   if (error) handleSupabaseError(error, "Product not found");
-  return toProductView(data as Product);
+  return toProductView((await attachVariants(supabase, [data as Product]))[0]);
 }
 
 export async function getFeaturedProducts(limit = 8): Promise<ProductView[]> {
@@ -107,7 +108,7 @@ export async function getFeaturedProducts(limit = 8): Promise<ProductView[]> {
     .limit(limit);
 
   if (error) handleSupabaseError(error, "Failed to fetch featured products");
-  return (data as Product[]).map(toProductView);
+  return (await attachVariants(supabase, data as Product[])).map(toProductView);
 }
 
 export async function getRelatedProducts(
@@ -126,7 +127,7 @@ export async function getRelatedProducts(
     .limit(limit);
 
   if (error) handleSupabaseError(error, "Failed to fetch related products");
-  return (data as Product[]).map(toProductView);
+  return (await attachVariants(supabase, data as Product[])).map(toProductView);
 }
 
 export async function getCategories(): Promise<Category[]> {

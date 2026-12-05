@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Products from "@/storefront/pages/Products";
 import { alternatesFor, seoText } from "@/storefront/lib/seo";
 import { getCategoryBySlug } from "@/storefront/services/products.service";
+import { categoryTitle } from "@/storefront/lib/utils";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -21,11 +22,12 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const category = slug ? await getCategoryBySlug(slug).catch(() => null) : null;
 
   if (category) {
+    const label = categoryTitle(category, locale); // Arabic title on /ar
     return {
-      title: seoText(locale, "categoryTitle", { category: category.name }),
+      title: seoText(locale, "categoryTitle", { category: label }),
       description:
         category.description?.slice(0, 160) ||
-        seoText(locale, "categoryDescription", { category: category.name }),
+        seoText(locale, "categoryDescription", { category: label }),
       alternates: alternatesFor(locale, `/products?category=${encodeURIComponent(category.slug)}`),
       openGraph: category.image_url ? { images: [{ url: category.image_url }] } : undefined,
       robots: noindex ? { index: false, follow: true } : undefined,

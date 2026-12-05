@@ -10,7 +10,10 @@ import { INTRO_SCRIPT } from "@/storefront/components/experience/Intro";
 import RouteProgress from "@/storefront/components/experience/RouteProgress";
 import StoreProviders from "@/storefront/providers/StoreProviders";
 import { isStoreLocale, STORE_LOCALES } from "@/storefront/lib/site";
-import { metadataBase, ogLocale, seoText, SITE_NAME } from "@/storefront/lib/seo";
+import { metadataBase, ogLocale, seoText } from "@/storefront/lib/seo";
+import { getDeliveryZones, getStoreSettings } from "@/server/store-content";
+import { pickText, storeName } from "@/storefront/lib/store-settings";
+import { setPricing } from "@/storefront/lib/pricing";
 
 import "@/storefront/styles/store.css";
 
@@ -43,11 +46,21 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  // Name, default title/description and OG image come from Store → SEO in the dashboard.
+  const settings = await getStoreSettings();
+  const name = storeName(settings, locale);
+  const { seo } = settings;
   return {
     metadataBase: metadataBase(),
-    title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
-    description: seoText(locale, "siteDescription"),
-    openGraph: { type: "website", siteName: SITE_NAME, locale: ogLocale(locale) },
+    title: { default: pickText(seo.title, locale, name), template: `%s | ${name}` },
+    description: pickText(seo.description, locale, seoText(locale, "siteDescription")),
+    openGraph: {
+      type: "website",
+      siteName: name,
+      locale: ogLocale(locale),
+      ...(seo.ogImage ? { images: [{ url: seo.ogImage }] } : {}),
+    },
+    ...(settings.logoUrl ? { icons: { icon: settings.logoUrl } } : {}),
   };
 }
 
@@ -60,6 +73,8 @@ export default async function StoreRootLayout({
 }) {
   const { locale } = await params;
   if (!isStoreLocale(locale)) notFound();
+  const [settings, zones] = await Promise.all([getStoreSettings(), getDeliveryZones()]);
+  setPricing(settings.pricing); // server components that format prices
 
   return (
     <html
@@ -73,7 +88,7 @@ export default async function StoreRootLayout({
       </head>
       <body>
         <RouteProgress />
-        <StoreProviders locale={locale}>{children}</StoreProviders>
+        <StoreProviders locale={locale} settings={settings} zones={zones}>{children}</StoreProviders>
       </body>
     </html>
   );

@@ -24,11 +24,12 @@ export function getCart(): Promise<Cart> {
   return getCartAction();
 }
 
-export async function addToCart(productId: string, quantity = 1): Promise<Cart> {
-  return unwrap(await addToCartAction(productId, quantity));
+/** `variantId` is required for products with sizes/colours. */
+export async function addToCart(productId: string, quantity = 1, variantId: string | null = null): Promise<Cart> {
+  return unwrap(await addToCartAction(productId, quantity, variantId));
 }
 
-/** The cart line id is the product id. */
+/** Cart line id = product id, or "productId:variantId" (CartItem.id). */
 export async function updateCartItemQuantity(productId: string, quantity: number): Promise<Cart> {
   return unwrap(await setCartQuantityAction(productId, quantity));
 }

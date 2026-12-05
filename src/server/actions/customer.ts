@@ -9,8 +9,8 @@ import type { Order } from "@/storefront/types/commerce";
 const ORDER_SELECT = `
   id, order_number, status, total_amount, shipping_amount, tax_amount, discount_amount, currency,
   shipping_address, notes, tracking_number, created_at, updated_at, shipped_at, delivered_at,
-  customer_name, customer_email, customer_phone,
-  order_items ( id, order_id, product_id, quantity, unit_price, subtotal, product:products(id, name, name_ar, image_urls) ),
+  customer_name, customer_email, customer_phone, delivery_zone_name,
+  order_items ( id, order_id, product_id, variant_id, variant_label, quantity, unit_price, subtotal, product:products(id, name, name_ar, image_urls) ),
   payments ( id, order_id, amount, currency, method, status, transaction_id, payment_data, created_at, updated_at )
 `;
 

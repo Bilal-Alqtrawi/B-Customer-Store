@@ -6,6 +6,11 @@ import { usePathname } from "next/navigation";
 import {
   Activity,
   Bell,
+  FileText,
+  LayoutTemplate,
+  Search,
+  Store,
+  Truck,
   LayoutDashboard,
   Package,
   ShoppingCart,
@@ -23,6 +28,7 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
@@ -31,6 +37,7 @@ import {
 } from "@/components/ui/sidebar";
 import { usePermission } from "@/hooks/use-permission";
 import { AdminBrand } from "@/components/brand/AdminBrand";
+import { useNewOrders } from "@/features/orders/live/new-orders-store";
 
 const NAV = [
   {
@@ -77,6 +84,40 @@ const NAV = [
   },
 ] as const;
 
+/** Store content (Phase 11): what the public store shows. */
+const STORE_NAV = [
+  {
+    titleKey: "navigation.storeLanding",
+    href: "/dashboard/store/landing",
+    icon: LayoutTemplate,
+    permission: "store:view",
+  },
+  {
+    titleKey: "navigation.storePages",
+    href: "/dashboard/store/pages",
+    icon: FileText,
+    permission: "store:view",
+  },
+  {
+    titleKey: "navigation.storeSettings",
+    href: "/dashboard/store/settings",
+    icon: Store,
+    permission: "store:view",
+  },
+  {
+    titleKey: "navigation.storeDelivery",
+    href: "/dashboard/store/delivery",
+    icon: Truck,
+    permission: "store:view",
+  },
+  {
+    titleKey: "navigation.storeSeo",
+    href: "/dashboard/store/seo",
+    icon: Search,
+    permission: "store:view",
+  },
+] as const;
+
 const ADMIN_NAV = [
   {
     titleKey: "navigation.profile",
@@ -120,6 +161,8 @@ export default function Sidebar() {
   const canViewCategories = usePermission("categories:view");
   const canViewOrders = usePermission("orders:view");
   const canViewCustomers = usePermission("customers:view");
+  const canViewStore = usePermission("store:view");
+  const newOrders = useNewOrders((s) => s.count);
 
   const permissionsMap = {
     "settings:view": canViewSettings,
@@ -131,6 +174,7 @@ export default function Sidebar() {
     "categories:view": canViewCategories,
     "orders:view": canViewOrders,
     "customers:view": canViewCustomers,
+    "store:view": canViewStore,
   } as const;
 
   const closeMobile = () => {
@@ -168,31 +212,81 @@ export default function Sidebar() {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="gap-0.5">
-              {NAV.filter((item) => permissionsMap[item.permission]).map((item) => {
-                const active = isNavActive(pathname, item.href);
-                const Icon = item.icon;
-                return (
-                  <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={active}
-                      tooltip={t(item.titleKey)}
-                      className="h-10 rounded-lg px-3 text-sidebar-foreground/75 transition-[background-color,box-shadow,color] duration-200 hover:text-sidebar-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:text-gold data-[active=true]:shadow-[inset_2px_0_0_var(--gold)] rtl:data-[active=true]:shadow-[inset_-2px_0_0_var(--gold)]"
-                    >
-                      <Link
-                        href={createLocalizedHref(item.href)}
-                        onClick={closeMobile}
+              {NAV.filter((item) => permissionsMap[item.permission]).map(
+                (item) => {
+                  const active = isNavActive(pathname, item.href);
+                  const Icon = item.icon;
+                  return (
+                    <SidebarMenuItem key={item.href}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={active}
+                        tooltip={t(item.titleKey)}
+                        className="h-10 rounded-lg px-3 text-sidebar-foreground/75 transition-[background-color,box-shadow,color] duration-200 hover:text-sidebar-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:text-gold data-[active=true]:shadow-[inset_2px_0_0_var(--gold)] rtl:data-[active=true]:shadow-[inset_-2px_0_0_var(--gold)]"
                       >
-                        <Icon className="size-4 shrink-0" aria-hidden />
-                        <span>{t(item.titleKey)}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
+                        <Link
+                          href={createLocalizedHref(item.href)}
+                          onClick={closeMobile}
+                        >
+                          <Icon className="size-4 shrink-0" aria-hidden />
+                          <span>{t(item.titleKey)}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                      {item.href === "/dashboard/orders" && newOrders > 0 && (
+                        <SidebarMenuBadge
+                          aria-label={t("orders.live.badge", { count: newOrders })}
+                          className="rtl:right-auto rtl:left-1 rounded-full bg-gold text-ink peer-hover/menu-button:text-ink peer-data-[active=true]/menu-button:text-ink"
+                        >
+                          {newOrders > 99 ? "99+" : newOrders}
+                        </SidebarMenuBadge>
+                      )}
+                    </SidebarMenuItem>
+                  );
+                },
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+
+        {canViewStore && (
+          <>
+            <SidebarSeparator />
+
+            <SidebarGroup>
+              <SidebarGroupLabel className="px-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-gold/70">
+                {t("navigation.store")}
+              </SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu className="gap-0.5">
+                  {STORE_NAV.filter(
+                    (item) => permissionsMap[item.permission],
+                  ).map((item) => {
+                    const active = isNavActive(pathname, item.href);
+                    const Icon = item.icon;
+                    return (
+                      <SidebarMenuItem key={item.href}>
+                        <SidebarMenuButton
+                          asChild
+                          isActive={active}
+                          tooltip={t(item.titleKey)}
+                          className="h-10 rounded-lg px-3 text-sidebar-foreground/75 transition-[background-color,box-shadow,color] duration-200 hover:text-sidebar-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:text-gold data-[active=true]:shadow-[inset_2px_0_0_var(--gold)] rtl:data-[active=true]:shadow-[inset_-2px_0_0_var(--gold)]"
+                        >
+                          <Link
+                            href={createLocalizedHref(item.href)}
+                            onClick={closeMobile}
+                          >
+                            <Icon className="size-4 shrink-0" aria-hidden />
+                            <span>{t(item.titleKey)}</span>
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </>
+        )}
 
         <SidebarSeparator />
 
@@ -202,33 +296,38 @@ export default function Sidebar() {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="gap-0.5">
-              {ADMIN_NAV.filter((item) => permissionsMap[item.permission]).map((item) => {
-                const active = isNavActive(pathname, item.href);
-                const Icon = item.icon;
-                return (
-                  <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={active}
-                      tooltip={t(item.titleKey)}
-                      className="h-10 rounded-lg px-3 text-sidebar-foreground/75 transition-[background-color,box-shadow,color] duration-200 hover:text-sidebar-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:text-gold data-[active=true]:shadow-[inset_2px_0_0_var(--gold)] rtl:data-[active=true]:shadow-[inset_-2px_0_0_var(--gold)]"
-                    >
-                      <Link
-                        href={createLocalizedHref(item.href)}
-                        onClick={closeMobile}
+              {ADMIN_NAV.filter((item) => permissionsMap[item.permission]).map(
+                (item) => {
+                  const active = isNavActive(pathname, item.href);
+                  const Icon = item.icon;
+                  return (
+                    <SidebarMenuItem key={item.href}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={active}
+                        tooltip={t(item.titleKey)}
+                        className="h-10 rounded-lg px-3 text-sidebar-foreground/75 transition-[background-color,box-shadow,color] duration-200 hover:text-sidebar-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:text-gold data-[active=true]:shadow-[inset_2px_0_0_var(--gold)] rtl:data-[active=true]:shadow-[inset_-2px_0_0_var(--gold)]"
                       >
-                        <Icon className="size-4 shrink-0" aria-hidden />
-                        <span>{t(item.titleKey)}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
+                        <Link
+                          href={createLocalizedHref(item.href)}
+                          onClick={closeMobile}
+                        >
+                          <Icon className="size-4 shrink-0" aria-hidden />
+                          <span>{t(item.titleKey)}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                },
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarRail aria-label={t("topbar.toggleSidebar")} title={t("topbar.toggleSidebar")} />
+      <SidebarRail
+        aria-label={t("topbar.toggleSidebar")}
+        title={t("topbar.toggleSidebar")}
+      />
     </SidebarRoot>
   );
 }

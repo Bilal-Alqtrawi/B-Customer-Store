@@ -8,7 +8,7 @@ export type OrderStatus =
   | "cancelled"
   | "refunded";
 export type PaymentStatus = "pending" | "paid" | "failed" | "refunded";
-export type PaymentMethod = "credit_card" | "paypal" | "cash_on_delivery";
+export type PaymentMethod = "credit_card" | "paypal" | "cash_on_delivery" | "bank_transfer";
 
 export interface User {
   id: string;
@@ -70,6 +70,9 @@ export interface Product {
   meta_keywords?: string[];
   created_at: string;
   updated_at: string;
+  /** Migration 013: the merchant's options (free names/values) and their combinations. */
+  options?: unknown;
+  product_variants?: import("@/storefront/lib/variants").VariantRow[] | null;
 }
 
 /** Address JSON saved by the store checkout (place_order). */
@@ -95,6 +98,8 @@ export interface Order {
   customer_name: string | null;
   customer_email: string | null;
   customer_phone: string | null;
+  /** Store language at checkout (migration 011). */
+  locale?: "en" | "ar";
   status: OrderStatus;
   total_amount: number;
   shipping_amount: number;
@@ -102,6 +107,8 @@ export interface Order {
   discount_amount: number;
   currency: string;
   shipping_address: OrderAddress;
+  /** Delivery zone snapshot (migration 013). */
+  delivery_zone_name?: { en?: string; ar?: string } | null;
   billing_address: OrderAddress;
   notes: string | null;
   admin_notes: string | null;
@@ -124,6 +131,8 @@ export interface OrderItem {
   unit_price: number;
   subtotal: number;
   product?: Pick<Product, "id" | "name" | "image_urls"> | null;
+  /** Size/colour snapshot: { en: "M / Black", ar: "M / أسود" } (migration 013). */
+  variant_label?: { en?: string; ar?: string } | null;
 }
 
 export interface Payment {

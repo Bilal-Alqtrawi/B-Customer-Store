@@ -32,6 +32,7 @@ import {
   type DashboardStats,
   type TopProduct,
 } from "../api";
+import { useStoreCurrency } from "@/features/store/use-site-settings";
 
 const PERIODS = [7, 30, 90] as const;
 type Period = (typeof PERIODS)[number];
@@ -56,11 +57,12 @@ const tooltipStyle: CSSProperties = {
 
 function useFormatters() {
   const locale = useLocale();
+  const storeCurrency = useStoreCurrency();
   return {
-    money: new Intl.NumberFormat(locale, { style: "currency", currency: "USD" }),
+    money: new Intl.NumberFormat(locale, { style: "currency", currency: storeCurrency }),
     compactMoney: new Intl.NumberFormat(locale, {
       style: "currency",
-      currency: "USD",
+      currency: storeCurrency,
       notation: "compact",
     }),
     number: new Intl.NumberFormat(locale),

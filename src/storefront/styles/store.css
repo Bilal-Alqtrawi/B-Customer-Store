@@ -202,6 +202,14 @@ html.has-custom-cursor textarea,
 html.has-custom-cursor select {
   cursor: auto;
 }
+/* Small controls where the gold ring would cover the text: plain pointer instead. */
+html.has-custom-cursor [data-cursor="none"],
+html.has-custom-cursor [data-cursor="none"] button {
+  cursor: pointer;
+}
+html.has-custom-cursor [data-cursor="none"] button:disabled {
+  cursor: not-allowed;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -294,47 +302,11 @@ input[type="radio"]:checked::before {
   -o-border-radius: 5px;
 }
 
-/* Navigation - Buttons */
-.product-carousel-container .swiper-button-next,
-.product-carousel-container .swiper-button-prev {
-  position: absolute;
-  width: 44px;
-  height: 44px;
-  background-color: var(--color-ivory);
-  box-shadow: 0 10px 30px -10px rgba(23, 19, 14, 0.25);
-  border: 1px solid var(--color-line);
-
-  &:after {
-    display: none;
-  }
-  border-radius: 50%;
-  -webkit-border-radius: 50%;
-  -moz-border-radius: 50%;
-  -ms-border-radius: 50%;
-  -o-border-radius: 50%;
-}
-
-.product-carousel-container .swiper-button-next,
-.product-carousel-container .swiper-button-prev {
-  color: var(--color-foreground) !important;
-}
-
-.product-carousel-container .swiper-button-next:hover,
-.product-carousel-container .swiper-button-prev:hover {
-  background-color: var(--color-swiper-hover);
-}
-
-/* Change size of Icon */
-.product-carousel-container .swiper-navigation-icon {
-  width: 50%;
-  height: 50%;
-}
-
-@media (max-width: 640px) {
-  .product-carousel-container .swiper-button-next,
-  .product-carousel-container .swiper-button-prev {
-    display: none;
-  }
+/* Navigation: our own arrows in the heading (ProductCarousel.jsx). Swiper marks the
+   end with a class, not the disabled attribute. */
+.product-carousel-container .swiper-button-disabled {
+  opacity: 0.35;
+  pointer-events: none;
 }
 
 ::placeholder {

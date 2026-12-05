@@ -38,6 +38,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shared/page-header";
 import { cn } from "@/lib/utils";
+import { useStoreCurrency } from "@/features/store/use-site-settings";
 import {
   growthPercent,
   useDashboardStats,
@@ -125,9 +126,10 @@ function DashboardSkeleton() {
 function RecentOrdersTable({ orders }: { orders: RecentOrder[] }) {
   const t = useTranslations();
   const locale = useLocale();
+  const storeCurrency = useStoreCurrency();
   const currencyFull = new Intl.NumberFormat(locale, {
     style: "currency",
-    currency: "USD",
+    currency: storeCurrency,
     minimumFractionDigits: 2,
   });
   const dateTime = new Intl.DateTimeFormat(locale, {
@@ -205,16 +207,17 @@ function RecentOrdersTable({ orders }: { orders: RecentOrder[] }) {
 
 export function DashboardOverview() {
   const { data: stats, isLoading, error } = useDashboardStats(30);
+  const storeCurrency = useStoreCurrency();
   const t = useTranslations();
   const locale = useLocale();
   const currency = new Intl.NumberFormat(locale, {
     style: "currency",
-    currency: "USD",
+    currency: storeCurrency,
     maximumFractionDigits: 0,
   });
   const currencyFull = new Intl.NumberFormat(locale, {
     style: "currency",
-    currency: "USD",
+    currency: storeCurrency,
     minimumFractionDigits: 2,
   });
 
@@ -245,7 +248,7 @@ export function DashboardOverview() {
   });
   const compactCurrency = new Intl.NumberFormat(locale, {
     style: "currency",
-    currency: "USD",
+    currency: storeCurrency,
     notation: "compact",
   });
   const ordersPerDay = stats.series.slice(-7).map((p) => ({

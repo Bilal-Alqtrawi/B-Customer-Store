@@ -7,6 +7,7 @@ import { getProductById } from "@/storefront/services/products.service";
 import { alternatesFor, ogLocale, seoText } from "@/storefront/lib/seo";
 import { getSiteUrl } from "@/storefront/lib/site";
 import { productDetails, productName, productSummary } from "@/storefront/lib/utils";
+import { getPricing } from "@/storefront/lib/pricing";
 
 export const revalidate = 300;
 
@@ -80,7 +81,7 @@ export default async function Page({ params }: Props) {
     offers: {
       "@type": "Offer",
       price: product.price,
-      priceCurrency: "USD",
+      priceCurrency: getPricing().currency,
       availability:
         product.stock > 0
           ? "https://schema.org/InStock"

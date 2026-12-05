@@ -1,9 +1,9 @@
-import { useTranslation } from "react-i18next";
+import { useSectionT } from "@/storefront/providers/SectionContent";
 import { BrandMark } from "@/storefront/ui/Logo";
 import { Reveal } from "./experience/Reveal";
 
 export default function Newsletter() {
-  const { t } = useTranslation();
+  const t = useSectionT();
   return (
     <section className="bg-canvas relative overflow-hidden py-28 text-center">
       <BrandMark className="text-gold pointer-events-none absolute start-1/2 top-1/2 w-[28rem] -translate-x-1/2 -translate-y-1/2 opacity-[0.07] rtl:translate-x-1/2" />

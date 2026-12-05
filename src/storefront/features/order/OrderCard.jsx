@@ -39,7 +39,11 @@ export default function OrderCard({ order, formatPrice, onCancel, cancelling }) 
           {order.order_items.map((item) => (
             <li key={item.id} className="flex justify-between gap-4">
               <span className="text-foreground/80">
-                {(i18n.language === "ar" && item.product?.name_ar) || item.product?.name || t("orders.removedProduct")} <span className="text-primary">× {item.quantity}</span>
+                {(i18n.language === "ar" && item.product?.name_ar) || item.product?.name || t("orders.removedProduct")}
+                {item.variant_label && (
+                  <span className="text-muted"> ({(i18n.language === "ar" ? item.variant_label.ar : item.variant_label.en) || item.variant_label.en})</span>
+                )}{" "}
+                <span className="text-primary">× {item.quantity}</span>
               </span>
               <span>{formatPrice(item.subtotal ?? item.unit_price * item.quantity)}</span>
             </li>

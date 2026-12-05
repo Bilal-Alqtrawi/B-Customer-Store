@@ -6,6 +6,7 @@ import {
   deleteProduct,
   type GalleryImage,
   type ProductInput,
+  type VariantsInput,
 } from "@/services/api/products";
 import type { Product } from "@/types/commerce";
 
@@ -28,8 +29,8 @@ function useInvalidateProducts() {
 export function useCreateProduct() {
   const invalidate = useInvalidateProducts();
   return useMutation({
-    mutationFn: ({ input, gallery }: { input: ProductInput; gallery: GalleryImage[] }) =>
-      createProduct(input, gallery),
+    mutationFn: ({ input, gallery, variants }: { input: ProductInput; gallery: GalleryImage[]; variants?: VariantsInput | null }) =>
+      createProduct(input, gallery, variants),
     onSuccess: invalidate,
   });
 }
@@ -41,11 +42,13 @@ export function useUpdateProduct() {
       product,
       input,
       gallery,
+      variants,
     }: {
       product: Product;
       input: ProductInput;
       gallery: GalleryImage[];
-    }) => updateProduct(product, input, gallery),
+      variants?: VariantsInput | null;
+    }) => updateProduct(product, input, gallery, variants),
     onSuccess: invalidate,
   });
 }

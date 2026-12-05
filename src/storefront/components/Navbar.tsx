@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "@/storefront/lib/router";
-import Logo from "@/storefront/ui/Logo";
+import StoreLogo from "@/storefront/ui/StoreLogo";
+import AnnouncementBar from "./AnnouncementBar";
+import { useStoreSettings } from "@/storefront/providers/StoreSettingsProvider";
+import { storeName } from "@/storefront/lib/store-settings";
 import {
   AnimatePresence,
   motion,
@@ -22,6 +25,7 @@ import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { cn } from "@/storefront/lib/cn";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
+import { CART_ADDED_EVENT } from "../features/cart/useCartAddedFeedback";
 import { EASE_LUXE } from "./experience/Reveal";
 
 const LINKS = [
@@ -45,6 +49,16 @@ function Navbar() {
   const isRTL = i18n.language === "ar";
 
   const [hidden, setHidden] = useState(false);
+  // Bumped on every "added to cart": re-keys the badge so it pulses, and shows the navbar.
+  const [cartPulse, setCartPulse] = useState(0);
+  useEffect(() => {
+    const onAdded = () => {
+      setHidden(false);
+      setCartPulse((n) => n + 1);
+    };
+    window.addEventListener(CART_ADDED_EVENT, onAdded);
+    return () => window.removeEventListener(CART_ADDED_EVENT, onAdded);
+  }, []);
   const [atTop, setAtTop] = useState(true);
   const { scrollY } = useScroll();
   const location = useLocation();
@@ -66,6 +80,8 @@ function Navbar() {
   }, [location]);
 
   const isActive = (path: string) => location.pathname === path;
+  const settings = useStoreSettings();
+  const siteName = storeName(settings, i18n.language);
 
   // Drawer: lock the page behind it, close on Escape and when the route changes.
   useBodyScrollLock(menuOpen);
@@ -96,14 +112,18 @@ function Navbar() {
       <ShoppingBagIcon className="size-4" aria-hidden />
       <span className="hidden sm:inline">{t("navbar.cart")}</span>
       {itemCount > 0 && (
-        <span
+        <motion.span
+          key={cartPulse}
+          initial={cartPulse ? { scale: 1.8 } : false}
+          animate={{ scale: 1 }}
+          transition={{ type: "spring", stiffness: 420, damping: 14 }}
           className={cn(
             "flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[0.65rem] tracking-normal",
             overHero ? "bg-ink text-gold" : "bg-gold text-ink",
           )}
         >
           {itemCount > 99 ? "99+" : itemCount}
-        </span>
+        </motion.span>
       )}
     </NavLink>
   );
@@ -115,15 +135,16 @@ function Navbar() {
       animate={hidden && !menuOpen ? "hidden" : "visible"}
       transition={{ duration: 0.5, ease: EASE_LUXE }}
       className={cn(
-        "fixed inset-x-0 top-0 z-50 h-20 w-full transition-[background-color,border-color,box-shadow] duration-500",
+        "fixed inset-x-0 top-0 z-50 h-[calc(5rem+var(--bar-h,0px))] w-full transition-[background-color,border-color,box-shadow] duration-500",
         overHero
           ? "border-b border-transparent bg-transparent"
           : "border-line/70 bg-background/80 border-b shadow-[0_10px_40px_-20px_rgba(23,19,14,0.25)] backdrop-blur-xl",
       )}
     >
-      <div className="container mx-auto flex h-full items-center justify-between gap-4 px-4 sm:px-6">
-        <Link to="/" aria-label={t("common.appName")} className="group flex shrink-0 items-center">
-          <Logo onDark={overHero} />
+      <AnnouncementBar />
+      <div className="container mx-auto flex h-20 items-center justify-between gap-4 px-4 sm:px-6">
+        <Link to="/" aria-label={siteName} className="group flex shrink-0 items-center">
+          <StoreLogo onDark={overHero} />
         </Link>
 
         <ul className="hidden items-center gap-1 lg:flex">
@@ -215,8 +236,8 @@ function Navbar() {
               className="bg-background fixed inset-y-0 start-0 z-[61] flex w-[86vw] max-w-sm flex-col shadow-2xl lg:hidden"
             >
               <div className="border-line flex h-20 shrink-0 items-center justify-between border-b px-5">
-                <Link to="/" onClick={() => setMenuOpen(false)} aria-label={t("common.appName")}>
-                  <Logo />
+                <Link to="/" onClick={() => setMenuOpen(false)} aria-label={siteName}>
+                  <StoreLogo />
                 </Link>
                 <button
                   onClick={() => setMenuOpen(false)}

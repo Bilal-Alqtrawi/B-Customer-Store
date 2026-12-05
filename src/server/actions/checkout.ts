@@ -5,6 +5,7 @@ import { readCart, writeCart } from "@/server/cart-cookie";
 import { readCustomer, withOrder, writeCustomer, type SavedAddress, type SavedContact } from "@/server/customer-cookie";
 import { supabaseAdmin } from "@/server/supabase-server";
 import { rateLimit } from "@/server/rate-limit";
+import { scheduleOrderNotifications } from "@/server/order-notify";
 import type { Order, Payment } from "@/storefront/types/commerce";
 
 const text = (max: number) => z.string().trim().min(1).max(max);
@@ -16,10 +17,13 @@ const checkoutSchema = z.object({
   phone: z.string().trim().regex(/^\+?[0-9\s\-().]{7,20}$/),
   address: text(200),
   city: text(80),
-  zipCode: text(20),
-  country: text(60),
+  // Not asked in Palestine (no postal codes in daily use); kept optional for old clients/cookies.
+  zipCode: z.string().trim().max(20).default(""),
+  country: z.string().trim().max(60).default(""),
   notes: z.string().trim().max(1000).optional(),
-  paymentMethod: z.enum(["credit_card", "paypal", "cash_on_delivery"]),
+  paymentMethod: z.enum(["credit_card", "paypal", "cash_on_delivery", "bank_transfer"]),
+  /** Delivery zone (required by the server as soon as one zone is active). */
+  zoneId: z.string().uuid().nullish(),
   /** Display-only result of the (mock) gateway. Never the card number or CVV. */
   paymentData: z
     .object({
@@ -34,6 +38,8 @@ const checkoutSchema = z.object({
     .default({}),
   paymentReference: z.string().max(40).optional(),
   rememberMe: z.boolean().default(true),
+  /** Store language at checkout; the confirmation email uses it. */
+  locale: z.enum(["en", "ar"]).default("en"),
 });
 
 export type CheckoutInput = z.input<typeof checkoutSchema>;
@@ -74,23 +80,29 @@ export async function placeOrderAction(input: CheckoutInput): Promise<CheckoutRe
   };
 
   const { data: order, error } = await db.rpc("place_guest_order", {
-    p_items: lines.map((l) => ({ product_id: l.productId, quantity: l.quantity })),
+    p_items: lines.map((l) => ({ product_id: l.productId, variant_id: l.variantId ?? null, quantity: l.quantity })),
     p_customer: { name: `${d.firstName} ${d.lastName}`, email: d.email, phone: d.phone },
     p_shipping_address: shippingAddress,
     p_payment_method: d.paymentMethod,
     p_payment_data: d.paymentData,
     p_notes: d.notes || null,
+    p_zone_id: d.zoneId ?? null,
   });
 
   if (error || !order) {
     if (error?.code === "P0001") return { ok: false, error: "outOfStock" };
     console.error("[checkout] place_guest_order:", error?.code, error?.message);
-    return { ok: false, error: error?.code === "22023" ? "invalid" : "failed" };
+    if (error?.code === "22023") {
+      const msg = error.message ?? "";
+      const fields = /zone/i.test(msg) ? ["zoneId"] : /payment method/i.test(msg) ? ["paymentMethod"] : undefined;
+      return { ok: false, error: "invalid", fields };
+    }
+    return { ok: false, error: "failed" };
   }
 
   // Test-mode capture (the mock gateway's "webhook"). A failure leaves the payment pending.
   let payment: Payment | null = null;
-  if (d.paymentMethod !== "cash_on_delivery") {
+  if (d.paymentMethod === "credit_card" || d.paymentMethod === "paypal") {
     const { data, error: payError } = await db.rpc("guest_confirm_mock_payment", {
       p_order_id: (order as Order).id,
       p_email: d.email,
@@ -102,6 +114,15 @@ export async function placeOrderAction(input: CheckoutInput): Promise<CheckoutRe
 
   // From here on the order EXISTS. Nothing below may turn it into an error, or the
   // customer sees "failed", retries, and places a duplicate order.
+  const orderId = (order as Order).id;
+  try {
+    const { error: localeError } = await db.from("orders").update({ locale: d.locale }).eq("id", orderId);
+    if (localeError) throw localeError;
+  } catch (e) {
+    console.error("[checkout] save locale:", (e as Error).message); // migration 011 missing?
+  }
+  scheduleOrderNotifications(orderId); // emails after the response; never throws
+
   try {
     await writeCart([]);
   } catch (e) {

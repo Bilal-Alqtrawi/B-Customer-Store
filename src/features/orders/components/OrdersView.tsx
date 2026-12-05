@@ -23,6 +23,7 @@ import { OrderDetailsSheet } from "./OrderDetailsSheet";
 import { StatusChangeDialog } from "./StatusChangeDialog";
 import { orderCustomer } from "./order-customer";
 import OrdersSkeleton from "./OrdersSkeleton";
+import { useStoreCurrency } from "@/features/store/use-site-settings";
 
 const FILTERS: ("all" | OrderStatus)[] = [
   "all",
@@ -60,9 +61,10 @@ export function OrdersView() {
     status: OrderStatus;
   } | null>(null);
 
+  const storeCurrency = useStoreCurrency();
   const currency = useMemo(
-    () => new Intl.NumberFormat(locale, { style: "currency", currency: "USD" }),
-    [locale],
+    () => new Intl.NumberFormat(locale, { style: "currency", currency: storeCurrency }),
+    [locale, storeCurrency],
   );
   const dt = useMemo(
     () => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }),

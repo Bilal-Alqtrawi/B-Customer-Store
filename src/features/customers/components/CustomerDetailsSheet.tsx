@@ -10,6 +10,7 @@ import { useCustomerOrders } from "@/features/orders/components";
 import { orderStatusColor } from "@/features/orders/components/order-status.config";
 import { orderLabel } from "@/features/orders/components/order-customer";
 import { cn } from "@/lib/utils";
+import { useStoreCurrency } from "@/features/store/use-site-settings";
 
 /** Read-only: guest details come from their orders. */
 export function CustomerDetailsSheet({
@@ -21,9 +22,10 @@ export function CustomerDetailsSheet({
 }) {
   const t = useTranslations();
   const locale = useLocale();
+  const storeCurrency = useStoreCurrency();
   const orders = useCustomerOrders(customer?.email ?? null);
 
-  const money = new Intl.NumberFormat(locale, { style: "currency", currency: "USD" });
+  const money = new Intl.NumberFormat(locale, { style: "currency", currency: storeCurrency });
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
   const a = customer?.last_address;
   const address = a ? [a.address, a.city, a.zip_code, a.country].filter(Boolean).join(", ") : null;

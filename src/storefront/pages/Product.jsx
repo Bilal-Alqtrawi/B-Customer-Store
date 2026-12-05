@@ -23,7 +23,7 @@ import {
   productName,
   productSummary,
 } from "@/storefront/lib/utils";
-import { FREE_SHIPPING_THRESHOLD } from "@/storefront/lib/constants";
+import { getPricing } from "@/storefront/lib/pricing";
 import { useWishlist } from "@/storefront/hooks/useWishlist";
 import Button from "../ui/Button";
 import SpinnerFullPage from "../ui/SpinnerFullPage";
@@ -35,6 +35,10 @@ import { useUpdateQuantity } from "../features/cart/useUpdateQunatity";
 import ProductImageGallery from "../features/products/ProductImageGallery";
 import ProductDescription from "../features/products/ProductDescription";
 import RelatedProducts from "../features/products/RelatedProducts";
+import VariantPicker from "../features/products/VariantPicker";
+import { useCartAddedFeedback } from "../features/cart/useCartAddedFeedback";
+import { variantLabel } from "@/storefront/lib/variants";
+import { findVariant, priceRange } from "@/storefront/lib/variants";
 
 function Product({ productId }) {
   const { t, i18n } = useTranslation();
@@ -44,18 +48,40 @@ function Product({ productId }) {
   const { addProductInCart, isPending } = useAddItem();
   const { updateItemQuantity, isUpdating } = useUpdateQuantity();
   const { wishlist, toggleWishlist, isToggling } = useWishlist();
+  const cartAdded = useCartAddedFeedback();
 
   const [selectedQuantity, setSelectedQuantity] = useState(1);
 
-  const cartItem = cart.find((item) => item.product_id === product?.id);
+  // Sizes/colours: one picked value per option. Options with a single value are pre-picked.
+  const [selection, setSelection] = useState([]);
+  const [selectionFor, setSelectionFor] = useState(null);
+  const [showOptionErrors, setShowOptionErrors] = useState(false);
+  if (product && selectionFor !== product.id) {
+    setSelectionFor(product.id);
+    setSelection(product.options.map((o) => (o.values.length === 1 ? o.values[0].id : undefined)));
+    setShowOptionErrors(false);
+  }
+  const variant = product?.hasVariants ? findVariant(product.variants, selection) : undefined;
+  const needsChoice = Boolean(product?.hasVariants && !variant);
+  /** Stock of what would be added: the variant, or the product itself. */
+  const stock = product?.hasVariants ? (variant?.stock ?? 0) : (product?.stock ?? 0);
+  const lineId = variant ? `${product?.id}:${variant.id}` : product?.id;
+
+  const cartItem = cart.find((item) => item.id === lineId);
   const isWishlisted = wishlist.some((item) => item.product_id === product?.id);
   const isBusy = isPending || isUpdating;
 
   function addToCart(onSuccess) {
+    if (needsChoice) {
+      setShowOptionErrors(true);
+      toast.error(t("products.chooseOptionsFirst"));
+      return;
+    }
     const options = {
       onSuccess: () => {
         setSelectedQuantity(1);
-        toast.success(t("cart.itemAddedToCart"));
+        const label = productName(product, i18n.language);
+        cartAdded(variant ? `${label} · ${variantLabel(product.options, variant.values, i18n.language)}` : label);
         onSuccess?.();
       },
     };
@@ -63,12 +89,12 @@ function Product({ productId }) {
       updateItemQuantity(
         {
           cartItemId: cartItem.id,
-          quantity: Math.min(cartItem.quantity + selectedQuantity, product.stock),
+          quantity: Math.min(cartItem.quantity + selectedQuantity, stock),
         },
         options,
       );
     } else {
-      addProductInCart({ productId: product.id, quantity: selectedQuantity }, options);
+      addProductInCart({ productId: product.id, quantity: selectedQuantity, variantId: variant?.id ?? null }, options);
     }
   }
 
@@ -109,6 +135,7 @@ function Product({ productId }) {
   const name = productName(product, lang);
   const summary = productSummary(product, lang);
   const details = productDetails(product, lang);
+  const displayPrice = priceRange(product.price, product.variants);
 
   return (
     <div className="bg-canvas min-h-screen py-20">
@@ -160,7 +187,7 @@ function Product({ productId }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <ProductImageGallery images={product.images} productName={name} />
+            <ProductImageGallery images={product.images} productName={name} focusIndex={variant?.imageIndex ?? null} />
           </motion.div>
 
           <motion.div
@@ -225,7 +252,10 @@ function Product({ productId }) {
             </div>
 
             <p className="text-4xl font-bold text-green-600">
-              {formatPrice(product.price)}
+              {formatPrice(variant?.price ?? displayPrice.min)}
+              {!variant && displayPrice.max > displayPrice.min && (
+                <span className="text-2xl"> – {formatPrice(displayPrice.max)}</span>
+              )}
             </p>
 
             {summary && (
@@ -245,7 +275,26 @@ function Product({ productId }) {
               </div>
             )}
 
-            {product.stock > 0 ? (
+            {product.hasVariants && product.stock > 0 && (
+              <VariantPicker
+                options={product.options}
+                variants={product.variants}
+                selection={selection}
+                onChange={(next) => {
+                  setSelection(next);
+                  setSelectedQuantity(1);
+                }}
+                showErrors={showOptionErrors}
+              />
+            )}
+
+            {variant && variant.stock <= 0 && (
+              <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+                {t("products.combinationSoldOut")}
+              </p>
+            )}
+
+            {product.stock > 0 && !(variant && variant.stock <= 0) ? (
               <>
                 {/* Quantity */}
                 <div className="space-y-3">
@@ -266,17 +315,19 @@ function Product({ productId }) {
                       </span>
                       <button
                         onClick={() =>
-                          setSelectedQuantity((q) => Math.min(product.stock, q + 1))
+                          setSelectedQuantity((q) => Math.min(Math.max(stock, 1), q + 1))
                         }
-                        disabled={selectedQuantity >= product.stock}
+                        disabled={needsChoice || selectedQuantity >= stock}
                         className="p-2 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         +
                       </button>
                     </div>
-                    <span className="text-sm font-medium text-green-600">
-                      ✓ {t("products.inStockCount", { count: product.stock })}
-                    </span>
+                    {!needsChoice && (
+                      <span className="text-sm font-medium text-green-600">
+                        ✓ {t("products.inStockCount", { count: stock })}
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -309,7 +360,7 @@ function Product({ productId }) {
                   </Button>
                 </div>
               </>
-            ) : (
+            ) : product.stock > 0 ? null : (
               <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-center">
                 <h2 className="mb-2 text-xl font-bold text-red-600">
                   {t("products.outOfStock")}
@@ -324,9 +375,11 @@ function Product({ productId }) {
               <div className="flex items-center gap-3 text-sm">
                 <TruckIcon className="size-5 text-green-600" />
                 <span className="text-gray-700">
-                  {t("products.freeShippingOver", {
-                    amount: formatPrice(FREE_SHIPPING_THRESHOLD),
-                  })}
+                  {getPricing().freeShippingThreshold !== null
+                    ? t("products.freeShippingOver", {
+                        amount: formatPrice(getPricing().freeShippingThreshold),
+                      })
+                    : t("checkout.cashOnDelivery")}
                 </span>
               </div>
               <div className="flex items-center gap-3 text-sm">

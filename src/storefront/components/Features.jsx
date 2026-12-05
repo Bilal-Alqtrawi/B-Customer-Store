@@ -1,5 +1,5 @@
 import { motion as Motion } from "motion/react";
-import { useTranslation } from "react-i18next";
+import { useSectionT } from "@/storefront/providers/SectionContent";
 import {
   TruckIcon,
   ShieldCheckIcon,
@@ -14,7 +14,7 @@ const features = [
 ];
 
 export default function Features() {
-  const { t } = useTranslation();
+  const t = useSectionT();
   return (
     <section className="bg-background py-28">
       <div className="container mx-auto px-6 lg:px-8">

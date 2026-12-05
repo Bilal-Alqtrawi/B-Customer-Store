@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { CreditCard, FlaskConical, ShieldCheck, ShoppingBag, XCircle, RefreshCw, Activity } from "lucide-react";
 import type { ActivityEntry } from "./useActivityLogs";
+import { useStoreCurrency } from "@/features/store/use-site-settings";
 
 const ICONS: Record<string, typeof Activity> = {
   "order.placed": ShoppingBag,
@@ -23,12 +24,13 @@ const str = (v: unknown) => (typeof v === "string" ? v : "");
 export function ActivityRow({ entry }: Readonly<{ entry: ActivityEntry }>) {
   const t = useTranslations();
   const locale = useLocale();
+  const storeCurrency = useStoreCurrency();
   const { log, orderNumber } = entry;
   const meta = log.metadata ?? {};
 
   const money = (v: unknown) =>
     typeof v === "number" || (typeof v === "string" && v !== "")
-      ? new Intl.NumberFormat(locale, { style: "currency", currency: "USD" }).format(Number(v))
+      ? new Intl.NumberFormat(locale, { style: "currency", currency: storeCurrency }).format(Number(v))
       : "";
   const has = (key: string) => t.has(key);
   const label = (group: string, value: unknown) =>

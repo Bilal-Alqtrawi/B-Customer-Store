@@ -5,6 +5,7 @@ import ProductImage from "@/storefront/ui/ProductImage";
 import { motion as Motion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { formatPrice, productCategoryLabel, productName } from "@/storefront/lib/utils";
+import { variantLabel } from "@/storefront/lib/variants";
 import CartQuantityControl from "./CartQuantityControl";
 
 const itemVariants = {
@@ -21,6 +22,8 @@ function CartItem({ item }) {
 
   const category = productCategoryLabel(product, i18n.language);
   const name = productName(product, i18n.language);
+  const variant = item.variant_id ? product.variants?.find((v) => v.id === item.variant_id) : null;
+  const stock = variant ? variant.stock : product.stock;
 
   return (
     <Motion.div
@@ -51,6 +54,11 @@ function CartItem({ item }) {
             >
               {name}
             </Link>
+            {item.variant_values?.length > 0 && (
+              <p className="text-foreground/80 mt-0.5 text-sm font-semibold">
+                {variantLabel(product.options ?? [], item.variant_values, i18n.language)}
+              </p>
+            )}
             <p className="text-muted mt-0.5 text-sm">
               {formatPrice(item.unit_price)} × {item.quantity}
             </p>
@@ -59,10 +67,10 @@ function CartItem({ item }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <CartQuantityControl product={product} size="sm" className="w-40" />
-          {product.stock > 0 && product.stock <= 5 && (
+          <CartQuantityControl product={product} variantId={item.variant_id} size="sm" className="w-40" />
+          {stock > 0 && stock <= 5 && (
             <span className="text-xs font-semibold text-red-700">
-              {t("products.lowStock", { count: product.stock })}
+              {t("products.lowStock", { count: stock })}
             </span>
           )}
         </div>

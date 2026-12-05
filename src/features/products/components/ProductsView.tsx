@@ -16,11 +16,12 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LOW_STOCK_THRESHOLD } from "@/features/dashboard/api";
 import { getCategories } from "@/services/api/categories";
-import { PRODUCT_MAX_IMAGES, type GalleryImage, type ProductInput } from "@/services/api/products";
+import { PRODUCT_MAX_IMAGES, type GalleryImage, type ProductInput, type VariantsInput } from "@/services/api/products";
 import type { Category, Product } from "@/types/commerce";
 import { categoryTitle } from "@/lib/category-title";
 import { useCreateProduct, useDeleteProduct, useProducts, useUpdateProduct } from ".";
 import { ProductFormDialog } from "./ProductFormDialog";
+import { useStoreCurrency } from "@/features/store/use-site-settings";
 
 export function ProductsView() {
   const t = useTranslations();
@@ -41,9 +42,10 @@ export function ProductsView() {
   const [editing, setEditing] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState<Product | null>(null);
 
+  const storeCurrency = useStoreCurrency();
   const money = useMemo(
-    () => new Intl.NumberFormat(locale, { style: "currency", currency: "USD" }),
-    [locale],
+    () => new Intl.NumberFormat(locale, { style: "currency", currency: storeCurrency }),
+    [locale, storeCurrency],
   );
   const categoryName = useMemo(() => {
     const map = new Map(categories.map((c) => [c.id, categoryTitle(c, locale)]));
@@ -63,7 +65,7 @@ export function ProductsView() {
     setDialogOpen(true);
   };
 
-  const handleSubmit = (input: ProductInput, gallery: GalleryImage[]) => {
+  const handleSubmit = (input: ProductInput, gallery: GalleryImage[], variants: VariantsInput | null) => {
     const done = {
       onSuccess: () => {
         toast.success(editing ? t("products.updateSuccess") : t("products.createSuccess"));
@@ -71,8 +73,8 @@ export function ProductsView() {
       },
       onError: (err: Error) => toast.error(err.message),
     };
-    if (editing) updateMutation.mutate({ product: editing, input, gallery }, done);
-    else createMutation.mutate({ input, gallery }, done);
+    if (editing) updateMutation.mutate({ product: editing, input, gallery, variants }, done);
+    else createMutation.mutate({ input, gallery, variants }, done);
   };
 
   const confirmDelete = () => {

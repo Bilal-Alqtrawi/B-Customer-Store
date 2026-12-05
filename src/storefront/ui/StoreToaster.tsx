@@ -19,7 +19,9 @@ export default function StoreToaster({ rtl }: { rtl: boolean }) {
       position={rtl ? "top-left" : "top-right"}
       duration={3500}
       gap={10}
-      offset={20}
+      // Below the fixed navbar, so a toast never covers the cart button.
+      offset={{ top: 96, right: 20, left: 20 }}
+      mobileOffset={{ top: 88, right: 12, left: 12 }}
       closeButton
       icons={{
         success: <HiCheckCircle className="text-gold size-5" />,

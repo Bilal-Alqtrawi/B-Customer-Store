@@ -3,6 +3,7 @@
  * No account needed; products are loaded fresh so prices/stock are current.
  */
 import { supabase } from "@/storefront/lib/supabase";
+import { attachVariants } from "@/storefront/lib/attach-variants";
 import { toProductView } from "@/storefront/lib/utils";
 import type { Product, WishlistItem } from "@/storefront/types/commerce";
 
@@ -30,11 +31,12 @@ export async function getWishlist(): Promise<WishlistItem[]> {
 
   const { data } = await supabase
     .from("products")
-    .select("id, name, slug, price, image_urls, stock, rating, review_count, is_featured, name_ar, description, description_ar, categories(*)")
+    .select("*, categories(*)")
     .in("id", ids)
     .eq("is_active", true);
 
-  const byId = new Map(((data ?? []) as unknown as Product[]).map((p) => [p.id, p]));
+  const rows = await attachVariants(supabase, (data ?? []) as unknown as Product[]);
+  const byId = new Map(rows.map((p) => [p.id, p]));
   return ids.flatMap((id) => {
     const p = byId.get(id);
     return p

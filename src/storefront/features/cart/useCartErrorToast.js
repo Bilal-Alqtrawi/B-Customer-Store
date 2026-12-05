@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
-const KNOWN = ["outOfStock", "notFound", "invalid"];
+const KNOWN = ["outOfStock", "notFound", "invalid", "chooseOptions"];
 
 /** Toast for a failed cart Server Action (`AppError.code` = outOfStock | notFound | invalid). */
 export function useCartErrorToast() {

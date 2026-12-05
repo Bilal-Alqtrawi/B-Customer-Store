@@ -363,3 +363,33 @@
   from { transform: translateX(-100%); }
   to { transform: translateX(200%); }
 }
+
+/* Phase 12: courier slip (dashboard/orders/[id]/print). Only the slip is printed. */
+@media print {
+  @page {
+    margin: 10mm;
+  }
+  body * {
+    visibility: hidden;
+  }
+  [data-print-slip],
+  [data-print-slip] * {
+    visibility: visible;
+  }
+  /* Filters/transforms on layout wrappers would become the containing block. */
+  * {
+    backdrop-filter: none !important;
+    filter: none !important;
+    transform: none !important;
+  }
+  [data-print-slip] {
+    position: fixed;
+    inset: 0 0 auto 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
+  [data-no-print],
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+}

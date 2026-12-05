@@ -15,6 +15,26 @@ const nextConfig: NextConfig = {
   // The compiler runs Babel on every file, which makes `next dev` very slow and
   // memory-hungry. Keep it for production builds only.
   reactCompiler: process.env.NODE_ENV === "production",
+  // Transfer receipts (photos/PDF up to 5 MB) are sent to a Server Action.
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
+  // Basic hardening for every page (store + admin). No CSP yet: inline scripts
+  // (intro script, next-intl) would need nonces first.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+          ...(process.env.NODE_ENV === "production"
+            ? [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }]
+            : []),
+        ],
+      },
+    ];
+  },
   // Phase 10: customers have no accounts. Old account URLs go somewhere useful.
   async redirects() {
     return [

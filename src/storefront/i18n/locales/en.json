@@ -75,7 +75,7 @@
         "testimonialsTitle": "What our customers say",
         "testimonialsText": "Trusted by thousands of customers. Join our community of happy shoppers.",
         "newsletterTitle": "Stay updated with our deals",
-        "newsletterText": "Subscribe to get 10% off your first order.",
+        "newsletterText": "Be the first to hear about new arrivals and offers.",
         "join": "Join",
         "features": {
             "shipping": {
@@ -83,12 +83,12 @@
                 "desc": "Get your orders delivered to your door as fast as possible."
             },
             "payment": {
-                "title": "Secure payment",
-                "desc": "Your transactions are protected with full encryption."
+                "title": "Cash on delivery",
+                "desc": "Pay when your order arrives. No card needed."
             },
             "support": {
-                "title": "24/7 support",
-                "desc": "Our support team is here to help around the clock."
+                "title": "Quick help",
+                "desc": "Questions about an order? Message us on WhatsApp and we reply fast."
             }
         },
         "aboutFeatures": {
@@ -112,7 +112,7 @@
         "marquee": [
             "Curated quality",
             "Secure checkout",
-            "Free shipping over $50",
+            "Cash on delivery",
             "Hand-picked pieces",
             "Crafted with care",
             "24/7 support"
@@ -236,7 +236,16 @@
         "closeGallery": "Close gallery",
         "previousImage": "Previous image",
         "nextImage": "Next image",
-        "clickToExpand": "Click to expand"
+        "clickToExpand": "Click to expand",
+        "chooseOptions": "Choose options",
+        "selectOption": "Choose {{name}}",
+        "chooseOptionsFirst": "Please choose all options first.",
+        "combinationSoldOut": "This combination is sold out. Try another size or colour.",
+        "fromPrice": "From {{price}}",
+        "featuredEyebrow": "Hand-picked",
+        "featuredTitle": "Featured picks",
+        "previous": "Previous",
+        "next": "Next"
     },
     "cart": {
         "cart": "Shopping Cart",
@@ -267,13 +276,15 @@
             "outOfStock": "Sorry, there isn't enough stock for that quantity.",
             "notFound": "This product is no longer available.",
             "invalid": "That quantity can't be added.",
-            "failed": "We couldn't update your cart. Please try again."
+            "failed": "We couldn't update your cart. Please try again.",
+            "chooseOptions": "Please choose a size/colour first."
         },
         "inCart": "in cart",
         "inCartLabel": "{{name}} quantity in cart",
         "decrease": "Decrease quantity",
         "increase": "Increase quantity",
-        "maxReached": "Maximum available quantity reached"
+        "maxReached": "Maximum available quantity reached",
+        "viewCart": "View cart"
     },
     "checkout": {
         "checkout": "Checkout",
@@ -289,8 +300,8 @@
         "lastName": "Last Name",
         "email": "Email",
         "phone": "Phone",
-        "address": "Address",
-        "city": "City",
+        "address": "Address (area, street, nearby landmark)",
+        "city": "City / town",
         "state": "State",
         "zipCode": "Zip Code",
         "country": "Country",
@@ -403,7 +414,35 @@
             "outOfStock": "Some items just went out of stock. Your cart has been updated.",
             "rateLimited": "Too many attempts. Please wait a few minutes and try again.",
             "unavailable": "Checkout is temporarily unavailable. Please try again later.",
-            "failed": "We couldn't place your order. Please try again."
+            "failed": "We couldn't place your order. Please try again.",
+            "zoneRequired": "Please choose your delivery area."
+        },
+        "bankTransfer": "Bank / wallet transfer",
+        "deliveryArea": "Delivery area",
+        "chooseArea": "Choose your area",
+        "whatsapp": {
+            "message": "Hello, I just placed order {{number}}. Total:",
+            "confirm": "Confirm on WhatsApp"
+        },
+        "transfer": {
+            "detailsTitle": "Transfer to",
+            "noDetails": "The store will send you the account details on WhatsApp.",
+            "afterOrder": "After placing the order, upload a screenshot of the transfer. We confirm the order once we see the payment.",
+            "uploadTitle": "Upload your transfer receipt",
+            "uploadHint": "A screenshot or PDF from your bank or wallet app (max 5 MB).",
+            "chooseFile": "Choose a photo or PDF",
+            "pickFile": "Please choose the receipt file first.",
+            "reference": "Transfer reference number (optional)",
+            "send": "Send receipt",
+            "uploaded": "Receipt sent.",
+            "uploadedLong": "Receipt received. We will confirm your order after checking the payment.",
+            "errors": {
+                "invalid": "Please use a JPG, PNG, WebP, HEIC or PDF file.",
+                "tooLarge": "The file is larger than 5 MB.",
+                "notFound": "We could not match this order. Contact us on WhatsApp.",
+                "rateLimited": "Too many attempts. Please wait a few minutes.",
+                "failed": "Upload failed. Please try again or send it on WhatsApp."
+            }
         }
     },
     "wishlist": {
@@ -443,7 +482,8 @@
         "method": {
             "credit_card": "Card",
             "paypal": "PayPal",
-            "cash_on_delivery": "Cash on delivery"
+            "cash_on_delivery": "Cash on delivery",
+            "bank_transfer": "Bank / wallet transfer"
         },
         "paymentStatus": {
             "pending": "payment pending",
@@ -505,7 +545,8 @@
         "estimatedDelivery": "Estimated delivery by",
         "securePayments": "Secure Payments",
         "tax": "Tax ({{percent}}%)",
-        "toFreeShipping": "Add {{amount}} more for free shipping"
+        "toFreeShipping": "Add {{amount}} more for free shipping",
+        "byArea": "By area · from {{amount}}"
     },
     "hero": {
         "welcome": "Welcome to",
@@ -601,7 +642,11 @@
         "productsDescription": "Browse our full catalog and filter by category, price and rating.",
         "categoryTitle": "{{category}} products",
         "categoryDescription": "Shop {{category}}: browse the full range with prices and ratings.",
-        "productFallbackDescription": "Buy {{name}} online."
+        "productFallbackDescription": "Buy {{name}} online.",
+        "cartTitle": "Cart",
+        "checkoutTitle": "Checkout",
+        "ordersTitle": "My orders",
+        "wishlistTitle": "Wishlist"
     },
     "filters": {
         "title": "Filter & Sort",
@@ -638,8 +683,8 @@
                     "body": "We answer every message within one business day, usually much sooner."
                 },
                 {
-                    "title": "Account",
-                    "body": "You can update your name, phone number and address any time from your profile page."
+                    "title": "Your details",
+                    "body": "No account is needed. To change your name, phone or address, just enter the new details at checkout. For an existing order, message us with the order number."
                 }
             ]
         },
@@ -649,15 +694,15 @@
             "sections": [
                 {
                     "title": "How do I place an order?",
-                    "body": "Add products to your cart, open the cart and continue to checkout. You need an account so we can keep track of your orders."
+                    "body": "Add products to your cart, open the cart and continue to checkout. No account is needed: enter your name, phone and address and you get an order number to follow your order."
                 },
                 {
                     "title": "How much is shipping?",
-                    "body": "Shipping is free on orders of $50 or more. Smaller orders have a flat $10 shipping fee."
+                    "body": "Delivery fees depend on your area. The exact amount, and any free-delivery offer, is shown in your cart before you confirm the order."
                 },
                 {
                     "title": "Which payment methods do you accept?",
-                    "body": "You can pay by card or choose cash on delivery at checkout."
+                    "body": "Cash on delivery: you pay when your order arrives. Any other payment method we offer is shown at checkout."
                 },
                 {
                     "title": "Can I cancel my order?",
@@ -675,7 +720,7 @@
             "sections": [
                 {
                     "title": "Shipping costs",
-                    "body": "Orders of $50 or more ship for free. Below that, a flat $10 shipping fee applies. The exact amount is shown in your cart before you pay."
+                    "body": "Delivery fees depend on your area. The exact amount is shown in your cart and at checkout before you confirm the order."
                 },
                 {
                     "title": "Processing",
@@ -693,19 +738,19 @@
             "sections": [
                 {
                     "title": "What we collect",
-                    "body": "Your name, email, phone number and shipping address, plus your cart, wishlist and order history."
+                    "body": "Your name, email, phone number and delivery address, plus the items you order."
                 },
                 {
                     "title": "Payments",
-                    "body": "We never store your full card number or security code. Only a masked card number is kept with the order."
+                    "body": "We never store card numbers or security codes. With cash on delivery you pay when the order arrives."
                 },
                 {
                     "title": "How we use it",
-                    "body": "Only to run your account, process and deliver your orders and answer your questions. We do not sell your data."
+                    "body": "Only to process and deliver your orders and to answer your questions. We do not sell your data."
                 },
                 {
                     "title": "Your choices",
-                    "body": "You can update your profile at any time, and contact us to ask for your data to be deleted."
+                    "body": "You can ask us at any time to correct or delete your data."
                 }
             ]
         },
@@ -714,8 +759,8 @@
             "intro": "The rules for using this store.",
             "sections": [
                 {
-                    "title": "Accounts",
-                    "body": "You are responsible for keeping your login details safe and for activity on your account."
+                    "title": "Your details",
+                    "body": "Please give a correct name, phone number and address. We may call or message you to confirm an order before it is sent."
                 },
                 {
                     "title": "Prices and stock",
@@ -737,7 +782,7 @@
                 },
                 {
                     "title": "Refunds",
-                    "body": "Paid orders that are cancelled are refunded to the original payment method."
+                    "body": "If a paid order is cancelled, we refund it the same way it was paid. Orders paid on delivery need no refund."
                 },
                 {
                     "title": "Need help?",
@@ -745,5 +790,29 @@
                 }
             ]
         }
+    },
+    "emails": {
+        "customerSubject": "Order {{orderNumber}} confirmed · {{store}}",
+        "greeting": "Hi {{name}},",
+        "intro": "Thank you for your order. We have received it and will contact you to arrange delivery.",
+        "orderNumber": "Order number",
+        "items": "Items",
+        "subtotal": "Subtotal",
+        "shipping": "Shipping",
+        "tax": "Tax",
+        "total": "Total",
+        "deliverTo": "Delivery details",
+        "payment": "Payment",
+        "toCollect": "To pay on delivery",
+        "paid": "Paid",
+        "track": "Track your order",
+        "trackHint": "On the Orders page, use your order number and this email address.",
+        "merchantSubject": "New order {{orderNumber}} · {{total}}",
+        "merchantIntro": "A new order was placed in your store.",
+        "customer": "Customer",
+        "notes": "Customer note",
+        "openDashboard": "Open in dashboard",
+        "sendWhatsapp": "Send to my WhatsApp",
+        "footer": "This email was sent by {{store}}."
     }
 }

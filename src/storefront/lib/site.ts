@@ -13,8 +13,11 @@ export function isStoreLocale(v: string): v is StoreLocale {
   return (STORE_LOCALES as readonly string[]).includes(v);
 }
 
-/** Shown on the contact page. Set NEXT_PUBLIC_SUPPORT_EMAIL to your real inbox. */
-export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@example.com";
+/**
+ * Fallback for the contact page when Store settings has no email. Empty = the email
+ * button is hidden (never show a placeholder address to real customers).
+ */
+export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "";
 
 /** Footer content pages (contact, FAQ, policies). */
 export const INFO_PAGES = ["contact", "faq", "shipping", "privacy", "terms", "refunds"] as const;

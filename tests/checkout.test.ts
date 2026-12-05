@@ -7,8 +7,13 @@ const readCart = vi.hoisted(() => vi.fn());
 const writeCart = vi.hoisted(() => vi.fn());
 const writeCustomer = vi.hoisted(() => vi.fn());
 const allow = vi.hoisted(() => vi.fn(async () => true));
+const notify = vi.hoisted(() => vi.fn());
+const eqLocale = vi.hoisted(() => vi.fn(async () => ({ error: null as unknown })));
+const update = vi.hoisted(() => vi.fn(() => ({ eq: eqLocale })));
+const from = vi.hoisted(() => vi.fn(() => ({ update })));
 
-vi.mock("@/server/supabase-server", () => ({ supabaseAdmin: () => ({ rpc }) }));
+vi.mock("@/server/supabase-server", () => ({ supabaseAdmin: () => ({ rpc, from }) }));
+vi.mock("@/server/order-notify", () => ({ scheduleOrderNotifications: notify }));
 vi.mock("@/server/cart-cookie", () => ({ readCart, writeCart }));
 vi.mock("@/server/rate-limit", () => ({ rateLimit: allow }));
 vi.mock("@/server/customer-cookie", () => ({
@@ -40,6 +45,9 @@ describe("placeOrderAction (guest checkout Server Action)", () => {
     rpc.mockReset();
     writeCart.mockReset();
     writeCustomer.mockReset();
+    notify.mockReset();
+    update.mockClear();
+    eqLocale.mockResolvedValue({ error: null });
     allow.mockResolvedValue(true);
     readCart.mockResolvedValue([{ productId: PRODUCT, quantity: 2 }]);
   });
@@ -52,12 +60,63 @@ describe("placeOrderAction (guest checkout Server Action)", () => {
     expect(res.ok).toBe(true);
     const [fn, args] = rpc.mock.calls[0];
     expect(fn).toBe("place_guest_order");
-    expect(args.p_items).toEqual([{ product_id: PRODUCT, quantity: 2 }]);
+    expect(args.p_items).toEqual([{ product_id: PRODUCT, variant_id: null, quantity: 2 }]);
     expect(JSON.stringify(args)).not.toMatch(/price|total|amount/i);
     expect(args.p_customer).toEqual({ name: "Sam Lee", email: "sam@example.com", phone: "+1 555 010 2030" });
     // Cash on delivery: no capture call.
     expect(rpc).toHaveBeenCalledTimes(1);
     expect(writeCart).toHaveBeenCalledWith([]);
+  });
+
+  it("passes the chosen size/colour and delivery zone; the server prices them", async () => {
+    const VARIANT = "33333333-3333-4333-8333-333333333333";
+    const ZONE = "44444444-4444-4444-8444-444444444444";
+    readCart.mockResolvedValueOnce([{ productId: PRODUCT, variantId: VARIANT, quantity: 1 }]);
+    rpc.mockResolvedValueOnce({ data: { id: ORDER }, error: null });
+
+    const res = await placeOrderAction({ ...form, paymentMethod: "cash_on_delivery", zoneId: ZONE });
+
+    expect(res.ok).toBe(true);
+    const [, args] = rpc.mock.calls[0];
+    expect(args.p_items).toEqual([{ product_id: PRODUCT, variant_id: VARIANT, quantity: 1 }]);
+    expect(args.p_zone_id).toBe(ZONE);
+  });
+
+  it("bank transfer: no mock capture, and a missing zone comes back as a field error", async () => {
+    rpc.mockResolvedValueOnce({ data: { id: ORDER }, error: null });
+    const ok = await placeOrderAction({ ...form, paymentMethod: "bank_transfer" });
+    expect(ok.ok).toBe(true);
+    expect(rpc).toHaveBeenCalledTimes(1); // place_guest_order only
+
+    rpc.mockResolvedValueOnce({ data: null, error: { code: "22023", message: "Delivery zone is required" } });
+    const bad = await placeOrderAction({ ...form, paymentMethod: "cash_on_delivery" });
+    expect(bad).toEqual({ ok: false, error: "invalid", fields: ["zoneId"] });
+  });
+
+  it("saves the checkout language and schedules the order emails", async () => {
+    rpc.mockResolvedValueOnce({ data: { id: ORDER }, error: null });
+    const res = await placeOrderAction({ ...form, paymentMethod: "cash_on_delivery", locale: "ar" });
+    expect(res.ok).toBe(true);
+    expect(from).toHaveBeenCalledWith("orders");
+    expect(update).toHaveBeenCalledWith({ locale: "ar" });
+    expect(eqLocale).toHaveBeenCalledWith("id", ORDER);
+    expect(notify).toHaveBeenCalledWith(ORDER);
+  });
+
+  it("a failed locale save never fails a placed order", async () => {
+    rpc.mockResolvedValueOnce({ data: { id: ORDER }, error: null });
+    eqLocale.mockResolvedValueOnce({ error: { message: "column locale does not exist" } });
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await placeOrderAction({ ...form, paymentMethod: "cash_on_delivery" });
+    spy.mockRestore();
+    expect(res.ok).toBe(true);
+    expect(notify).toHaveBeenCalledWith(ORDER);
+  });
+
+  it("does not notify when the order was not placed", async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: { code: "P0001", message: "out of stock" } });
+    await placeOrderAction({ ...form, paymentMethod: "cash_on_delivery" });
+    expect(notify).not.toHaveBeenCalled();
   });
 
   it("rejects card numbers / CVV in payment data (strict schema)", async () => {
