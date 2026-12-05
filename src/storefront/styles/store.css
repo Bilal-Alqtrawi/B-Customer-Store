@@ -357,3 +357,84 @@ html[lang="ar"] .italic:not(.font-latin) {
 [dir="rtl"] .page-loader-line {
   animation-direction: reverse;
 }
+
+/* Featured showcase (home, features/products/showcase). Keep this file ASCII only. */
+.sc-layer {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  /* Photos are often cut-outs: an opaque layer hides the one underneath. */
+  background: var(--color-surface);
+}
+.sc-layer[data-state="previous"] {
+  visibility: visible;
+  z-index: 1;
+}
+.sc-layer[data-state="active"] {
+  visibility: visible;
+  z-index: 2;
+  animation: sc-wipe-up 1.15s var(--ease-luxe) both;
+}
+.sc-layer[data-state="active"][data-dir="back"] {
+  animation-name: sc-wipe-down;
+}
+.sc-layer[data-state="active"] .sc-img {
+  animation: sc-settle 1.8s var(--ease-luxe) both;
+}
+.sc-layer[data-state="previous"] .sc-img {
+  animation: sc-recede 1.15s var(--ease-luxe) both;
+}
+@keyframes sc-wipe-up {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes sc-wipe-down {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes sc-settle {
+  from { transform: scale(1.18); }
+  to { transform: scale(1); }
+}
+@keyframes sc-recede {
+  from { transform: scale(1); filter: brightness(1); }
+  to { transform: scale(0.94); filter: brightness(0.7); }
+}
+
+.sc-rise {
+  animation: sc-rise 0.9s var(--ease-luxe) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+@keyframes sc-rise {
+  from { opacity: 0; transform: translateY(22px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* Product name slides up from behind a mask */
+.sc-mask {
+  overflow: hidden;
+  padding-block: 0.08em;
+}
+.sc-mask > span {
+  display: block;
+  animation: sc-mask-up 1s var(--ease-luxe) 0.08s both;
+}
+@keyframes sc-mask-up {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+
+/* Autoplay timer line (its animationend moves to the next product) */
+.sc-progress {
+  transform-origin: left center;
+  animation-name: sc-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+[dir="rtl"] .sc-progress {
+  transform-origin: right center;
+}
+@keyframes sc-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
