@@ -2,6 +2,25 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-05
+
+### Store
+- Added West Bank delivery zones with server-side zone fees and configurable free-shipping thresholds.
+- Added bank transfer/e-wallet payments with private transfer receipts, reference numbers and admin verification.
+- Added product sizes and colours with variant-specific images, prices and stock.
+- Added a configurable announcement bar and dashboard-controlled landing sections, pages and SEO.
+- Added bilingual customer confirmation emails and WhatsApp links for checkout and order tracking.
+
+### Admin
+- Added Store administration for settings, landing content, bilingual pages and delivery zones.
+- Added printable courier order slips.
+- Added live new-order notifications with browser sound, dashboard toast and order badges.
+- Added transfer receipt review and order verification actions.
+- Added product option and variant management.
+
+### Database (`supabase/migrations`)
+- Added migrations 010-013 for editable store content, order notifications, West Bank defaults, delivery zones, transfer payments and product variants.
+
 ## [1.0.0] - 2026-12-02
 
 First release: the store and the admin dashboard in one Next.js 16 app.
