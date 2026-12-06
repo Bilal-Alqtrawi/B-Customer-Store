@@ -7,6 +7,7 @@ import {
   Manrope,
 } from "next/font/google";
 import { INTRO_SCRIPT } from "@/storefront/components/experience/Intro";
+import { LITE_SCRIPT } from "@/storefront/lib/lite-script";
 import RouteProgress from "@/storefront/components/experience/RouteProgress";
 import StoreProviders from "@/storefront/providers/StoreProviders";
 import { isStoreLocale, STORE_LOCALES } from "@/storefront/lib/site";
@@ -22,15 +23,22 @@ import "@/storefront/styles/store.css";
 // Performance: only weights the store uses (Cormorant: 400/500/600 incl. italic; no 700), and the
 // Arabic body font is not preloaded (each preload is downloaded on BOTH locales; on /ar the
 // browser still fetches it as soon as the CSS applies, display: swap avoids blank text).
+// Variable Cormorant: one file per style (normal + italic) instead of six static weight files.
+// Alexandria stays preloaded: it sets the Arabic hero title (the LCP on /ar, the main market);
+// without the preload the title waited for the CSS before its font started downloading.
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: "variable",
   style: ["normal", "italic"],
   variable: "--font-cormorant",
   display: "swap",
 });
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
-const alexandria = Alexandria({ subsets: ["arabic", "latin"], variable: "--font-alexandria", display: "swap" });
+const alexandria = Alexandria({
+  subsets: ["arabic", "latin"],
+  variable: "--font-alexandria",
+  display: "swap",
+});
 const plexArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic"],
   weight: ["400", "500", "600", "700"],
@@ -88,6 +96,8 @@ export default async function StoreRootLayout({
       suppressHydrationWarning
     >
       <head>
+        {/* Lite mode first: the intro script reads html.lite. */}
+        <script dangerouslySetInnerHTML={{ __html: LITE_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       </head>
       <body>

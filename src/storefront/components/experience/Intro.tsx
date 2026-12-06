@@ -4,9 +4,9 @@ import { BrandMark } from "@/storefront/ui/Logo";
  * Runs before paint (root layout <head>). The intro plays only when the first page of the tab is
  * the home page; every other case gets `html.intro-seen`, which hides it.
  */
-// Weak devices (<= 4 cores, <= 2 GB RAM, or data saver) skip the curtain: on them it only
+// Lite mode (weak devices, set by LITE_SCRIPT just before this) skips the curtain: there it only
 // delays the first readable content by ~2 s.
-export const INTRO_SCRIPT = `try{var h=document.documentElement,n=navigator,home=location.pathname.split("/").filter(Boolean).length===1,weak=(n.hardwareConcurrency||8)<=4||(n.deviceMemory||8)<=2||(n.connection&&n.connection.saveData);if(sessionStorage.getItem("bc-intro")||!home||weak){h.classList.add("intro-seen")}else{h.classList.add("intro-play");setTimeout(function(){h.classList.add("intro-seen")},2200);setTimeout(function(){h.classList.remove("intro-play")},4000)}sessionStorage.setItem("bc-intro","1")}catch(e){}`;
+export const INTRO_SCRIPT = `try{var h=document.documentElement,home=location.pathname.split("/").filter(Boolean).length===1;if(sessionStorage.getItem("bc-intro")||!home||h.classList.contains("lite")){h.classList.add("intro-seen")}else{h.classList.add("intro-play");setTimeout(function(){h.classList.add("intro-seen")},2200);setTimeout(function(){h.classList.remove("intro-play")},4000)}sessionStorage.setItem("bc-intro","1")}catch(e){}`;
 
 /**
  * Opening curtain: the logo draws itself, the wordmark fades in, then the curtain lifts.

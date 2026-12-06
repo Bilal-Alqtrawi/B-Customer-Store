@@ -2,7 +2,8 @@
 
 import { useRef } from "react";
 import ProductImage from "@/storefront/ui/ProductImage";
-import { motion as Motion, useScroll, useTransform } from "motion/react";
+import { motion as Motion, useTransform } from "motion/react";
+import { useScrollProgress } from "@/storefront/lib/lite";
 import { useSectionT } from "@/storefront/providers/SectionContent";
 import { ABOUT_IMAGE } from "@/storefront/lib/landing";
 import { features } from "../data/features";
@@ -11,7 +12,8 @@ import { EASE_LUXE, Reveal, SectionHeading } from "./experience/Reveal";
 function AboutUs() {
   const t = useSectionT();
   const imageRef = useRef(null);
-  const { scrollYProgress } = useScroll({ target: imageRef, offset: ["start end", "end start"] });
+  // Image parallax (off in lite mode).
+  const scrollYProgress = useScrollProgress(imageRef, ["start end", "end start"]);
   const imageY = useTransform(scrollYProgress, [0, 1], ["-12%", "12%"]);
 
   return (

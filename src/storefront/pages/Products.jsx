@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, memo } from "react";
+import { useState, useMemo, memo, useCallback, startTransition } from "react";
 import { useProducts } from "../features/products/useProducts";
 import { useCategories } from "../features/products/useCategories";
 import Error from "../ui/Error";
@@ -13,6 +13,11 @@ import { categoryTitle } from "@/storefront/lib/utils";
 import NoResult from "../ui/NoResult";
 import { useTranslation } from "react-i18next";
 import Loading from "../ui/Loading";
+import LoadMore from "../features/products/LoadMore";
+
+/** Cards rendered per batch. Rendering the whole catalogue at once (100+ cards, 2000+ nodes)
+ *  froze weak phones; more batches load as the user nears the end. */
+const PAGE_SIZE = 12;
 
 const sortByMap = {
   relevance: "newest",
@@ -99,6 +104,17 @@ function Products() {
     setSearchParams(params);
   };
 
+  // Back to the first batch whenever the filters change (render-time reset, no effect).
+  const listKey = [category, sortParam, minParam, maxParam, query].join("|");
+  const [shown, setShown] = useState({ key: listKey, count: PAGE_SIZE });
+  const visibleCount = shown.key === listKey ? shown.count : PAGE_SIZE;
+  if (shown.key !== listKey) setShown({ key: listKey, count: PAGE_SIZE });
+  // A transition: React renders the next batch in small slices, so scrolling never freezes.
+  const showMore = useCallback(
+    () => startTransition(() => setShown((s) => ({ key: s.key, count: s.count + PAGE_SIZE }))),
+    [],
+  );
+
   const activeCategory = categories.find((c) => c.slug === category);
 
   let content;
@@ -119,13 +135,21 @@ function Products() {
             : "flex flex-col gap-4"
         }
       >
-        {products.map((product) => (
+        {products.slice(0, visibleCount).map((product) => (
           <div key={product.id} className="card-in">
             <MemoProductItem product={product} />
           </div>
         ))}
       </div>
     );
+    if (products.length > visibleCount) {
+      content = (
+        <>
+          {content}
+          <LoadMore onMore={showMore} remaining={products.length - visibleCount} />
+        </>
+      );
+    }
   }
 
   return (

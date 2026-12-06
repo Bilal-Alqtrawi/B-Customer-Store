@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion, useTransform } from "motion/react";
+import { useScrollProgress } from "@/storefront/lib/lite";
 import { useSectionT } from "@/storefront/providers/SectionContent";
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
 import { Link } from "@/storefront/lib/router";
@@ -12,7 +13,8 @@ import { Reveal } from "./experience/Reveal";
 export default function FlashSale() {
   const t = useSectionT();
   const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  // Background mark parallax (off in lite mode).
+  const scrollYProgress = useScrollProgress(ref, ["start end", "end start"]);
   const rotate = useTransform(scrollYProgress, [0, 1], [-25, 25]);
   const y = useTransform(scrollYProgress, [0, 1], ["20%", "-20%"]);
 

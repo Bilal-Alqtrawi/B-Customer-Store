@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { motion } from "motion/react";
 import {
   ArrowLeftIcon,
   HeartIcon,
@@ -182,20 +181,13 @@ function Product({ productId }) {
         </button>
 
         <div className="mb-16 grid grid-cols-1 gap-12 lg:grid-cols-2">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
+          {/* CSS entrance (.hero-in), not motion `initial`: the page is server-rendered and
+              motion kept the photo invisible until the JS bundle ran (~1.5 s late on weak phones). */}
+          <div className="hero-in" style={{ "--d": "0s" }}>
             <ProductImageGallery images={product.images} productName={name} focusIndex={variant?.imageIndex ?? null} />
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="space-y-6"
-          >
+          <div className="hero-in space-y-6" style={{ "--d": "0.15s" }}>
             {/* Category & actions */}
             <div className="flex items-center justify-between">
               <span className="bg-primary inline-block rounded-full px-3 py-1 text-sm font-semibold text-white">
@@ -391,7 +383,7 @@ function Product({ productId }) {
                 <span className="text-gray-700">{t("products.easyReturns")}</span>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
 
         {/* Description */}

@@ -227,6 +227,14 @@ html.intro-play { --intro-wait: 1.4s; }
 .card-in {
   animation: card-in 0.45s var(--ease-luxe) both;
 }
+/* Touch screens: off-screen cards skip layout and paint ("auto" keeps each card's real height
+   once seen). Not with a mouse: it clips paint, and the hover lift/shadow spills outside. */
+@media (hover: none) {
+  .card-in {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 560px;
+  }
+}
 @keyframes card-in {
   from { opacity: 0; }
 }
@@ -527,4 +535,63 @@ html[lang="ar"] .italic:not(.font-latin) {
 @keyframes sc-progress {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
+}
+
+/* ===== Phones: no backdrop blur =====
+   A backdrop-filter re-blurs whatever is under it on every frame something moves there
+   (scrolling, the showcase zoom). Phone GPUs feel that as lag; the translucent colour stays. */
+@media (max-width: 767px) {
+  *,
+  *::before,
+  *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* ===== Lite mode (html.lite = weak phones, see lib/lite-script.ts; test with ?lite=1) =====
+   Same design, fewer moving parts: nothing animates forever, no scroll-linked effects,
+   no full-image clip/filter animations. */
+html.lite *,
+html.lite *::before,
+html.lite *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.lite .text-gold-gradient,
+html.lite .hero-bob,
+html.lite .animate-spin-slow,
+html.lite .animate-marquee,
+html.lite .marquee-track {
+  animation: none !important;
+}
+html.lite .text-gold-gradient {
+  background-position: 30% center;
+}
+html.lite .scroll-progress,
+html.lite .grain::after {
+  display: none;
+}
+/* Showcase: a plain cross-fade instead of the clip-path wipe (repaints the whole photo per
+   frame), no zoom and no brightness filter on the outgoing photo. */
+html.lite .sc-layer[data-state="active"],
+html.lite .sc-layer[data-state="active"][data-dir="back"] {
+  animation-name: sc-fade;
+  animation-duration: 0.5s;
+}
+html.lite .sc-layer .sc-img {
+  animation: none !important;
+}
+html.lite .sc-rise {
+  animation-name: sc-rise-lite;
+}
+/* Hero (and product page) entrance: everything at once in half a second, no staggered delays. */
+html.lite .hero-in,
+html.lite .hero-mask,
+html.lite .hero-pop {
+  animation-duration: 0.5s;
+  animation-delay: 0s;
+}
+@keyframes sc-fade {
+  from { opacity: 0; }
 }
