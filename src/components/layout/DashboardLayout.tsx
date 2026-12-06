@@ -18,7 +18,7 @@ export default function DashboardLayout({
       <Sidebar />
       <SidebarInset
         className={cn(
-          "min-h-svh bg-background/85 backdrop-blur-sm dark:bg-background/95",
+          "min-h-svh bg-background/85 dark:bg-background/95",
           "md:peer-data-[variant=inset]:shadow-[0_1px_3px_-1px_rgba(23,19,14,0.08)]",
         )}
       >

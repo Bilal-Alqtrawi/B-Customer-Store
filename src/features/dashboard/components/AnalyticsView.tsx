@@ -1,17 +1,7 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  Bar,
-  CartesianGrid,
-  ComposedChart,
-  Line,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
@@ -33,6 +23,7 @@ import {
   type TopProduct,
 } from "../api";
 import { useStoreCurrency } from "@/features/store/use-site-settings";
+import { preloadCharts, RevenueOrdersChart } from "./lazy-charts";
 
 const PERIODS = [7, 30, 90] as const;
 type Period = (typeof PERIODS)[number];
@@ -46,14 +37,6 @@ const STATUS_ORDER: OrderStatus[] = [
   "cancelled",
   "refunded",
 ];
-
-const tooltipStyle: CSSProperties = {
-  borderRadius: 12,
-  border: "1px solid var(--border)",
-  background: "var(--popover)",
-  color: "var(--popover-foreground)",
-  fontSize: 13,
-};
 
 function useFormatters() {
   const locale = useLocale();
@@ -75,6 +58,8 @@ export function AnalyticsView() {
   const [days, setDays] = useState<Period>(30);
   const stats = useDashboardStats(days);
   const top = useTopProducts(days, 5);
+
+  if (!stats.data) preloadCharts(); // chart code downloads in parallel with the stats request
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-6">
@@ -170,58 +155,16 @@ function RevenueChart({ stats }: { stats: DashboardStats }) {
       </CardHeader>
       <CardContent className="pt-6">
         <div className="h-[300px] w-full min-w-0">
-          <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={stats.series} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} className="stroke-border/60" />
-              <XAxis
-                dataKey="date"
-                tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
-                tickLine={false}
-                axisLine={false}
-                minTickGap={24}
-                tickFormatter={(d) => f.shortDate.format(toDate(d))}
-              />
-              <YAxis
-                yAxisId="revenue"
-                tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
-                tickLine={false}
-                axisLine={false}
-                tickFormatter={(v) => f.compactMoney.format(Number(v))}
-              />
-              <YAxis
-                yAxisId="orders"
-                orientation="right"
-                allowDecimals={false}
-                tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
-                tickLine={false}
-                axisLine={false}
-              />
-              <Tooltip
-                contentStyle={tooltipStyle}
-                labelFormatter={(d) => f.shortDate.format(toDate(String(d)))}
-                formatter={(value, name) =>
-                  name === "revenue"
-                    ? [f.money.format(Number(value)), t("kpi.revenue")]
-                    : [f.number.format(Number(value)), t("kpi.orders")]
-                }
-              />
-              <Bar
-                yAxisId="orders"
-                dataKey="orders"
-                fill="var(--chart-2)"
-                radius={[4, 4, 0, 0]}
-                maxBarSize={24}
-              />
-              <Line
-                yAxisId="revenue"
-                type="monotone"
-                dataKey="revenue"
-                stroke="var(--chart-1)"
-                strokeWidth={2.5}
-                dot={false}
-              />
-            </ComposedChart>
-          </ResponsiveContainer>
+          <RevenueOrdersChart
+            series={stats.series}
+            formatDate={(d) => f.shortDate.format(toDate(d))}
+            formatAxisMoney={(v) => f.compactMoney.format(v)}
+            formatTooltip={(value, name) =>
+              name === "revenue"
+                ? [f.money.format(value), t("kpi.revenue")]
+                : [f.number.format(value), t("kpi.orders")]
+            }
+          />
         </div>
       </CardContent>
     </Card>

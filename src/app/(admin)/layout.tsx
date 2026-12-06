@@ -7,10 +7,11 @@ import RouteProgress from "@/storefront/components/experience/RouteProgress";
 
 import "./globals.css";
 
+// Variable font: no weight list = one file per subset covering 160-700 (was 5 static weights).
 const readexPro = Readex_Pro({
   subsets: ["arabic", "latin"],
-  weight: ["300", "400", "500", "600", "700"],
   variable: "--font-readex",
+  display: "swap",
 });
 // Brand fonts: serif titles in English, calligraphic Arabic wordmark.
 // Arabic UI (body + titles + numbers) uses Readex Pro only, see globals.css.
@@ -18,6 +19,7 @@ const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
   weight: ["500", "600", "700"],
   variable: "--font-cormorant",
+  display: "swap",
 });
 const fontVars = [readexPro, cormorant].map((f) => f.variable).join(" ");
 

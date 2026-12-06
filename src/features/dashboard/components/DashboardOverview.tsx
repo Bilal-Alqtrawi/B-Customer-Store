@@ -2,21 +2,9 @@
 
 import {
   type ComponentType,
-  type CSSProperties,
   type ReactNode,
 } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import {
   DollarSign,
   Inbox,
@@ -45,6 +33,7 @@ import {
   type RecentOrder,
 } from "../api";
 import type { OrderStatus } from "@/types/commerce";
+import { OrdersBarChart, preloadCharts, SalesLineChart } from "./lazy-charts";
 
 function statusVariant(
   status: OrderStatus,
@@ -65,15 +54,6 @@ function statusVariant(
       return "muted";
   }
 }
-
-const tooltipContentStyle: CSSProperties = {
-  borderRadius: 12,
-  border: "1px solid var(--border)",
-  background: "var(--popover)",
-  color: "var(--popover-foreground)",
-  fontSize: 13,
-  boxShadow: "0 8px 24px -4px rgb(0 0 0 / 0.12)",
-};
 
 function DashboardSkeleton() {
   return (
@@ -222,6 +202,7 @@ export function DashboardOverview() {
   });
 
   if (isLoading) {
+    preloadCharts(); // chart code downloads in parallel with the stats request
     return <DashboardSkeleton />;
   }
 
@@ -315,56 +296,12 @@ export function DashboardOverview() {
           </CardHeader>
           <CardContent className="pt-6">
             <div className="h-[280px] w-full min-w-0">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart
-                  data={stats.series}
-                  margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
-                >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                    className="stroke-border/60"
-                  />
-                  <XAxis
-                    dataKey="date"
-                    tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
-                    tickLine={false}
-                    axisLine={false}
-                    minTickGap={24}
-                    tickFormatter={(d) =>
-                      shortDate.format(new Date(`${d}T00:00:00`))
-                    }
-                  />
-                  <YAxis
-                    tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
-                    tickLine={false}
-                    axisLine={false}
-                    tickFormatter={(v) => compactCurrency.format(Number(v))}
-                  />
-                  <Tooltip
-                    contentStyle={tooltipContentStyle}
-                    formatter={(value) =>
-                      currencyFull.format(
-                        typeof value === "number" ? value : Number(value) || 0,
-                      )
-                    }
-                    labelFormatter={(label) => label}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="revenue"
-                    stroke="var(--chart-1)"
-                    strokeWidth={2.5}
-                    dot={false}
-                    activeDot={{
-                      r: 5,
-                      fill: "var(--chart-1)",
-                      stroke: "var(--background)",
-                      strokeWidth: 2,
-                    }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
+              <SalesLineChart
+                series={stats.series}
+                formatDate={(d) => shortDate.format(new Date(`${d}T00:00:00`))}
+                formatAxisMoney={(v) => compactCurrency.format(v)}
+                formatMoney={(v) => currencyFull.format(v)}
+              />
             </div>
           </CardContent>
         </Card>
@@ -380,45 +317,7 @@ export function DashboardOverview() {
           </CardHeader>
           <CardContent className="pt-6">
             <div className="h-[280px] w-full min-w-0">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={ordersPerDay}
-                  margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
-                  barCategoryGap="18%"
-                >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                    className="stroke-border/60"
-                  />
-                  <XAxis
-                    dataKey="day"
-                    tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
-                    tickLine={false}
-                    axisLine={false}
-                  />
-                  <YAxis
-                    tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
-                    tickLine={false}
-                    axisLine={false}
-                    allowDecimals={false}
-                  />
-                  <Tooltip
-                    contentStyle={tooltipContentStyle}
-                    formatter={(value) => [
-                      `${typeof value === "number" ? value : (value ?? "")}`,
-                      t("dashboard.charts.orders"),
-                    ]}
-                    labelFormatter={(label) => `${label}`}
-                  />
-                  <Bar
-                    dataKey="orders"
-                    fill="var(--chart-2)"
-                    radius={[6, 6, 0, 0]}
-                    maxBarSize={48}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
+              <OrdersBarChart data={ordersPerDay} ordersLabel={t("dashboard.charts.orders")} />
             </div>
           </CardContent>
         </Card>

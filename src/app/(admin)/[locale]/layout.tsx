@@ -6,6 +6,7 @@ import { setRequestLocale } from "next-intl/server";
 
 import { locales, localeSettings } from "@/i18n";
 import { SessionWatcher } from "@/components/auth/SessionWatcher";
+import { LocaleDocumentSync } from "@/components/layout/LocaleDocumentSync";
 
 export const metadata: Metadata = {
   title: {
@@ -47,6 +48,7 @@ export default async function LocaleLayout({
         {children}
       </div>
       <SessionWatcher />
+      <LocaleDocumentSync lang={language} dir={direction} />
     </NextIntlClientProvider>
   );
 }

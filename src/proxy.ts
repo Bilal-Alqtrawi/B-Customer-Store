@@ -2,6 +2,7 @@ import createMiddleware from "next-intl/middleware";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { locales, defaultLocale } from "@/i18n";
+import { readRole, ROLE_COOKIE, ROLE_TTL_SECONDS, signRole } from "@/server/role-cookie";
 
 const intlMiddleware = createMiddleware({
   locales,
@@ -48,18 +49,44 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims() verifies the session JWT locally when the project signs with asymmetric keys
+  // (public keys are fetched once and cached), so most admin navigations skip the round trip
+  // to Supabase Auth that getUser() made on every request. With a legacy shared secret it
+  // falls back to asking the Auth server, same as before. It also refreshes an expired session.
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const userId = claimsData?.claims?.sub;
+  const user = userId ? { id: userId } : null;
 
-  let isStaff = false;
+  // Role: from the signed short-lived cookie when possible (see server/role-cookie.ts),
+  // otherwise one query, then cached for the next navigations.
+  let role: string | null = null;
+  let freshRoleCookie: string | null = null;
   if (user) {
-    const { data: profile } = await supabase
-      .from("users")
-      .select("role")
-      .eq("id", user.id)
-      .single();
-    isStaff = profile?.role === "admin" || profile?.role === "staff";
+    role = await readRole(request.cookies.get(ROLE_COOKIE)?.value, user.id);
+    if (!role) {
+      const { data: profile } = await supabase
+        .from("users")
+        .select("role")
+        .eq("id", user.id)
+        .single();
+      const dbRole: string = profile?.role ?? "customer";
+      role = dbRole;
+      freshRoleCookie = await signRole(user.id, dbRole);
+    }
+  }
+  const isStaff = role === "admin" || role === "staff";
+  if (freshRoleCookie) {
+    cookiesToForward.push({
+      name: ROLE_COOKIE,
+      value: freshRoleCookie,
+      options: {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+        maxAge: ROLE_TTL_SECONDS,
+      },
+    });
   }
 
   const redirect = (path: string) => {

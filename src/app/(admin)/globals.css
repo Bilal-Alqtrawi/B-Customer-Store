@@ -9,17 +9,18 @@
   --admin-display: var(--font-cormorant), ui-serif, Georgia, serif;
 }
 
-/* Arabic typography. The locale wrapper is <div dir="rtl" lang="ar">; matching it
-   from :root means portals (dialogs, menus, toasts) get the same fonts.
+/* Arabic typography. Matched on <html> (kept in sync by LocaleDocumentSync), so portals
+   (dialogs, menus, toasts) get the same fonts. Not :root:has(...): that made the browser
+   re-check the whole page on DOM changes.
    - One family (Readex Pro) for titles, body and numbers: no per-glyph serif fallback.
    - Letter-spacing breaks Arabic letter joining, so it is removed (Latin brand marks keep it). */
-:root:has([dir="rtl"][lang="ar"]) {
+html[dir="rtl"][lang="ar"] {
   --admin-display: var(--font-readex), ui-sans-serif, system-ui, sans-serif;
 }
-:root:has([dir="rtl"][lang="ar"]) body *:not(.font-latin, .font-latin *, .admin-eyebrow) {
+html[dir="rtl"][lang="ar"] body *:not(.font-latin, .font-latin *, .admin-eyebrow) {
   letter-spacing: normal !important;
 }
-:root:has([dir="rtl"][lang="ar"]) h1 {
+html[dir="rtl"][lang="ar"] h1 {
   font-weight: 600;
   line-height: 1.25;
 }
@@ -203,6 +204,17 @@
   body {
     min-height: 100%;
     background-color: var(--background);
+    @apply text-foreground antialiased;
+  }
+  /* Soft brand glows on a fixed layer behind the page. Before this they were a body
+     background with background-attachment: fixed, which repaints the whole page on every
+     scroll frame; a position: fixed layer is composited once and just stays in place. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background-image:
       radial-gradient(
         circle at 20% 10%,
@@ -219,8 +231,6 @@
         rgba(47, 111, 106, 0.06),
         transparent 25%
       );
-    background-attachment: fixed;
-    @apply text-foreground antialiased;
   }
   ::selection {
     @apply bg-gold text-ink;

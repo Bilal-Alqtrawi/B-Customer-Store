@@ -6,14 +6,22 @@ const auth = vi.hoisted(() => ({
   user: null as { id: string } | null,
   role: null as string | null,
   createClientCalls: 0,
+  roleQueries: 0,
 }));
 
 vi.mock("@supabase/ssr", () => ({
   createServerClient: () => {
     auth.createClientCalls++;
     return {
-      auth: { getUser: async () => ({ data: { user: auth.user } }) },
-      from: () => ({
+      auth: {
+        getClaims: async () => ({
+          data: auth.user ? { claims: { sub: auth.user.id } } : null,
+          error: null,
+        }),
+      },
+      from: () => {
+        auth.roleQueries++;
+        return {
         select: () => ({
           eq: () => ({
             single: async () => ({
@@ -21,7 +29,8 @@ vi.mock("@supabase/ssr", () => ({
             }),
           }),
         }),
-      }),
+      };
+      },
     };
   },
 }));
@@ -33,8 +42,15 @@ vi.mock("next-intl/middleware", () => ({
 
 const { proxy: middleware } = await import("../src/proxy");
 
-const run = (path: string) =>
-  middleware(new NextRequest(new URL(path, "http://localhost:3000")));
+const run = (path: string, cookie?: string) =>
+  middleware(
+    new NextRequest(new URL(path, "http://localhost:3000"), {
+      headers: cookie ? { cookie } : undefined,
+    }),
+  );
+
+const roleCookieFrom = (res: Response) =>
+  res.headers.getSetCookie().find((c) => c.startsWith("bc-role="))?.split(";")[0];
 
 const location = (res: Response) => {
   const loc = res.headers.get("location");
@@ -46,6 +62,8 @@ describe("middleware admin guard", () => {
     auth.user = null;
     auth.role = null;
     auth.createClientCalls = 0;
+    auth.roleQueries = 0;
+    delete process.env.COOKIE_SECRET;
   });
 
   it("sends anonymous visitors from the dashboard to login", async () => {
@@ -97,5 +115,39 @@ describe("middleware admin guard", () => {
   it("does not match lookalike paths such as /en/dashboards", async () => {
     await run("/en/dashboards");
     expect(auth.createClientCalls).toBe(0);
+  });
+  it("caches the role in a signed cookie so the next navigation skips the query", async () => {
+    process.env.COOKIE_SECRET = "x".repeat(40);
+    auth.user = { id: "u1" };
+    auth.role = "admin";
+    const cookie = roleCookieFrom(await run("/en/dashboard"));
+    expect(cookie).toBeDefined();
+    expect(auth.roleQueries).toBe(1);
+
+    auth.role = null; // the DB would now say "customer": the cached role is used instead
+    expect(location(await run("/en/dashboard/orders", cookie))).toBeNull();
+    expect(auth.roleQueries).toBe(1);
+  });
+
+  it("ignores a forged or someone else's role cookie", async () => {
+    process.env.COOKIE_SECRET = "x".repeat(40);
+    auth.user = { id: "u1" };
+    auth.role = "admin";
+    const cookie = roleCookieFrom(await run("/en/dashboard"))!;
+
+    auth.role = "customer";
+    const forged = cookie.replace(".admin.", ".staff.");
+    expect(location(await run("/en/dashboard", forged))).toBe("/en");
+    auth.user = { id: "u2" };
+    expect(location(await run("/en/dashboard", cookie))).toBe("/en");
+  });
+
+  it("queries the role every time when no COOKIE_SECRET is set", async () => {
+    auth.user = { id: "u1" };
+    auth.role = "admin";
+    const res = await run("/en/dashboard");
+    expect(roleCookieFrom(res)).toBeUndefined();
+    await run("/en/dashboard");
+    expect(auth.roleQueries).toBe(2);
   });
 });
