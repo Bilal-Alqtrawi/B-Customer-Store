@@ -1,13 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import {
-  motion,
-  useMotionValue,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "motion/react";
+import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { useScrollProgress } from "@/storefront/lib/lite";
 import { ArrowDownIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
 import { useSectionT } from "@/storefront/providers/SectionContent";
 import { Link } from "@/storefront/lib/router";
@@ -51,8 +46,8 @@ function Hero() {
   const heroImage = t("image.hero", "");
   const ref = useRef(null);
 
-  // Scroll parallax: content drifts up and fades as the hero leaves.
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  // Scroll parallax: content drifts up and fades as the hero leaves (off in lite mode).
+  const scrollYProgress = useScrollProgress(ref, ["start start", "end start"]);
   const contentY = useTransform(scrollYProgress, [0, 1], ["0%", "35%"]);
   const markY = useTransform(scrollYProgress, [0, 1], ["0%", "-20%"]);
   const fade = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
@@ -63,7 +58,9 @@ function Hero() {
   const rx = useSpring(useTransform(py, [-0.5, 0.5], [10, -10]), { stiffness: 120, damping: 20 });
   const ry = useSpring(useTransform(px, [-0.5, 0.5], [-14, 14]), { stiffness: 120, damping: 20 });
 
+  // Mouse only: on touch screens a finger drag would run the springs while the page scrolls.
   const onMove = (e) => {
+    if (e.pointerType !== "mouse") return;
     const r = e.currentTarget.getBoundingClientRect();
     px.set((e.clientX - r.left) / r.width - 0.5);
     py.set((e.clientY - r.top) / r.height - 0.5);

@@ -43,7 +43,7 @@ function ProductItem({ product }: Readonly<ProductItemProps>) {
               fill
               sizes="(max-width: 640px) 90vw, (max-width: 1024px) 50vw, 25vw"
               className={`object-cover transition-all duration-[1.4s] ease-luxe group-hover:scale-110 ${
-                product.images?.[1] ? "group-hover:opacity-0" : ""
+                product.images?.[1] ? "[@media(hover:hover)]:group-hover:opacity-0" : ""
               }`}
             />
             {product.images?.[1] && (
@@ -52,7 +52,8 @@ function ProductItem({ product }: Readonly<ProductItemProps>) {
                 alt=""
                 fill
                 sizes="(max-width: 640px) 90vw, (max-width: 1024px) 50vw, 25vw"
-                className="object-cover opacity-0 transition-all duration-[1.4s] ease-luxe group-hover:scale-105 group-hover:opacity-100"
+                // Hover-only photo: hidden (so never downloaded, it is lazy) on touch screens.
+                className="hidden object-cover opacity-0 transition-all duration-[1.4s] ease-luxe group-hover:scale-105 group-hover:opacity-100 [@media(hover:hover)]:block"
               />
             )}
             <div className="from-ink/40 absolute inset-0 bg-gradient-to-t via-transparent to-transparent opacity-0 transition-opacity duration-700 group-hover:opacity-100" />

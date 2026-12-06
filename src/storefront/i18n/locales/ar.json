@@ -201,6 +201,7 @@
         "title": "المنتجات",
         "allCategories": "الكل",
         "searchPlaceholder": "ابحث عن المنتجات...",
+        "showMore": "عرض المزيد (باقي {{count}})",
         "results": "نتيجة",
         "sortRelevance": "الأكثر صلة",
         "sortPriceLow": "السعر: من الأقل إلى الأعلى",

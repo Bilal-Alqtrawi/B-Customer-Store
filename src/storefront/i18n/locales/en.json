@@ -177,6 +177,7 @@
         "price": "Price",
         "search": "Search products...",
         "searchPlaceholder": "Search products...",
+        "showMore": "Show more ({{count}} left)",
         "filter": "Filter",
         "results": "results",
         "sortBy": "Sort By",
