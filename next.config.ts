@@ -68,6 +68,8 @@ const nextConfig: NextConfig = {
         pathname: "/**",
       },
       { protocol: "https", hostname: "placehold.co", pathname: "/**" },
+      // Demo catalogue photos (seeds/demo_*.sql).
+      { protocol: "https", hostname: "cdn.dummyjson.com", pathname: "/product-images/**" },
     ],
   },
 };

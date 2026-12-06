@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "@/storefront/lib/router";
 import StoreLogo from "@/storefront/ui/StoreLogo";
 import AnnouncementBar from "./AnnouncementBar";
@@ -11,6 +11,15 @@ import {
   useScroll,
 } from "motion/react";
 import SearchBar from "./SearchBar";
+
+/** SearchBar reads the URL query (useSearchParams), so only it waits behind Suspense, not the whole navbar. */
+function NavSearch() {
+  return (
+    <Suspense fallback={<div className="nav-pill border-line size-11 shrink-0 rounded-full border" />}>
+      <SearchBar />
+    </Suspense>
+  );
+}
 import {
   ChevronRightIcon,
   ClipboardDocumentListIcon,
@@ -138,7 +147,9 @@ function Navbar() {
         "fixed inset-x-0 top-0 z-50 h-[calc(5rem+var(--bar-h,0px))] w-full transition-[background-color,border-color,box-shadow] duration-500",
         overHero
           ? "border-b border-transparent bg-transparent"
-          : "border-line/70 bg-background/80 border-b shadow-[0_10px_40px_-20px_rgba(23,19,14,0.25)] backdrop-blur-xl",
+          : // Phones: a solid bar. A backdrop blur on a fixed bar re-blurs the page under it on
+            // every scroll frame, the main source of scroll lag on weak phones.
+            "border-line/70 bg-background/[0.97] border-b shadow-[0_10px_40px_-20px_rgba(23,19,14,0.25)] md:bg-background/80 md:backdrop-blur-xl",
       )}
     >
       <AnnouncementBar />
@@ -177,7 +188,7 @@ function Navbar() {
 
         <div className="flex items-center gap-2 sm:gap-3" data-on-dark={overHero || undefined}>
           <div className="hidden items-center gap-2 sm:flex sm:gap-3">
-            <SearchBar />
+            <NavSearch />
             <LanguageSwitcher />
           </div>
           {cartAction}
@@ -219,7 +230,7 @@ function Navbar() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
               onClick={() => setMenuOpen(false)}
-              className="bg-ink/50 fixed inset-0 z-[60] backdrop-blur-sm lg:hidden"
+              className="bg-ink/60 fixed inset-0 z-[60] lg:hidden"
               aria-hidden
             />
             <motion.aside
@@ -250,7 +261,7 @@ function Navbar() {
 
               <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-5">
                 <div className="mb-5 flex items-center gap-3 sm:hidden">
-                  <SearchBar />
+                  <NavSearch />
                   <LanguageSwitcher />
                 </div>
 

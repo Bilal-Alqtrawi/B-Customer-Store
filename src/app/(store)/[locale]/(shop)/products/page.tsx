@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
+import { getCatalog } from "@/server/catalog";
 import Products from "@/storefront/pages/Products";
 import { alternatesFor, seoText } from "@/storefront/lib/seo";
 import { getCategoryBySlug } from "@/storefront/services/products.service";
@@ -43,10 +45,30 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   };
 }
 
-export default function Page() {
+export default async function Page({ searchParams }: Props) {
+  const query = await searchParams;
+  const catalog = await getCatalog();
+  const queryClient = new QueryClient();
+  if (catalog) {
+    // Same keys as useProducts()/useCategories(). The full list feeds the carousel and the
+    // price bounds; with no filter in the URL it is also the grid (newest first).
+    const all = ["products", undefined, undefined, undefined, undefined, undefined, undefined];
+    queryClient.setQueryData(all, catalog.products);
+    queryClient.setQueryData(["categories"], catalog.categories);
+    const filtered = ["category", "search", "sortBy", "minPrice", "maxPrice"].some((p) => query[p]);
+    if (!filtered) {
+      queryClient.setQueryData(
+        ["products", undefined, undefined, "newest", undefined, undefined, undefined],
+        catalog.products,
+      );
+    }
+  }
+
   return (
-    <Suspense>
-      <Products />
-    </Suspense>
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <Suspense>
+        <Products />
+      </Suspense>
+    </HydrationBoundary>
   );
 }

@@ -6,7 +6,6 @@ import { useCategories } from "../features/products/useCategories";
 import Error from "../ui/Error";
 import ProductItem from "../features/products/ProductItem";
 import { MagnifyingGlassIcon, FunnelIcon } from "@heroicons/react/24/outline";
-import { AnimatePresence, motion as Motion } from "motion/react";
 import FilterModal from "../ui/FilterModal";
 import ProductCarousel from "../features/products/ProductCarousel";
 import { useSearchParams } from "@/storefront/lib/router";
@@ -14,12 +13,6 @@ import { categoryTitle } from "@/storefront/lib/utils";
 import NoResult from "../ui/NoResult";
 import { useTranslation } from "react-i18next";
 import Loading from "../ui/Loading";
-
-const cardVariants = {
-  hidden: { opacity: 0, scale: 0.95 },
-  visible: { opacity: 1, scale: 1 },
-  exit: { opacity: 0, scale: 0.95, transition: { duration: 0.2 } },
-};
 
 const sortByMap = {
   relevance: "newest",
@@ -117,29 +110,21 @@ function Products() {
     content = <NoResult />;
   } else {
     content = (
-      <Motion.div
-        layout
+      // No `layout` / AnimatePresence here: layout animations measure every card on each
+      // filter change, a long main-thread freeze on weak phones. Cards just fade in.
+      <div
         className={
           viewMode === "grid"
             ? "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
             : "flex flex-col gap-4"
         }
       >
-        <AnimatePresence mode="popLayout">
-          {products.map((product) => (
-            <Motion.div
-              key={product.id}
-              layout
-              variants={cardVariants}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
-            >
-              <MemoProductItem product={product} />
-            </Motion.div>
-          ))}
-        </AnimatePresence>
-      </Motion.div>
+        {products.map((product) => (
+          <div key={product.id} className="card-in">
+            <MemoProductItem product={product} />
+          </div>
+        ))}
+      </div>
     );
   }
 

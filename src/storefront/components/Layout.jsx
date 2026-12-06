@@ -1,6 +1,5 @@
 "use client";
 
-import { Suspense } from "react";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import SmoothScroll from "./experience/SmoothScroll";
@@ -21,9 +20,7 @@ function Layout({ children }) {
       <ScrollProgress />
       <CustomCursor />
       <ShimmerPause />
-      <Suspense fallback={<div className="h-20" />}>
-        <Navbar />
-      </Suspense>
+      <Navbar />
       <main className="w-full flex-1 pt-[calc(5rem+var(--bar-h,0px))]">{children}</main>
       <Footer />
     </div>

@@ -223,6 +223,23 @@ html.intro-play { --intro-wait: 1.4s; }
   50% { transform: translateY(8px); }
 }
 
+/* Product grid cards: opacity only (composited), no layout measuring. */
+.card-in {
+  animation: card-in 0.45s var(--ease-luxe) both;
+}
+@keyframes card-in {
+  from { opacity: 0; }
+}
+
+/* Touch devices (phones, tablets): the endless gold shimmer repaints its text on every frame,
+   which weak phones feel as scroll lag. Keep the gold gradient, drop the motion. */
+@media (pointer: coarse) {
+  .text-gold-gradient {
+    animation: none;
+    background-position: 30% center;
+  }
+}
+
 /* Navbar pills (search, language) while the bar sits over the dark hero */
 [data-on-dark] .nav-pill {
   background-color: rgb(251 248 242 / 0.07);
@@ -472,6 +489,15 @@ html[lang="ar"] .italic:not(.font-latin) {
 @keyframes sc-rise {
   from { opacity: 0; transform: translateY(22px); filter: blur(6px); }
   to { opacity: 1; transform: none; filter: none; }
+}
+/* Phones: animating filter: blur repaints the text every frame; slide + fade only. */
+@media (max-width: 767px) {
+  .sc-rise {
+    animation-name: sc-rise-lite;
+  }
+}
+@keyframes sc-rise-lite {
+  from { opacity: 0; transform: translateY(22px); }
 }
 
 /* Product name slides up from behind a mask */

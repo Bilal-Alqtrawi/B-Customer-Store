@@ -7,6 +7,7 @@ import { useState } from "react";
 const OPTIMIZED_PREFIXES = [
   "https://images.unsplash.com/",
   "https://placehold.co/",
+  "https://cdn.dummyjson.com/product-images/",
   process.env.NEXT_PUBLIC_SUPABASE_URL?.startsWith("https://")
     ? `${process.env.NEXT_PUBLIC_SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/public/`
     : null,
